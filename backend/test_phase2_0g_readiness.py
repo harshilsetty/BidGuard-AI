@@ -223,3 +223,189 @@ async def test_phase2_0g_readiness_dimensions_dedup_invalidation_and_precedence(
         assert b_inv["requirement_review"]["counts"]["invalidated_requirements"] == 1
         assert b_inv["requirement_review"]["completion_pct"] == 50.0  # only req_fin remains valid REVIEWED
         assert b_inv["important_dates"][0]["verification_status"] == "SOURCE_CHANGED"
+
+
+async def _seed_d3_tender(
+    db,
+    org_id: uuid.UUID,
+    req_count: int,
+    ev_specs: list[tuple[int, str, str]],
+) -> Tender:
+    sha = hashlib.sha256(f"d3-{uuid.uuid4()}".encode()).hexdigest()
+    tender = Tender(
+        organization_id=org_id,
+        title=f"D3 Test {uuid.uuid4().hex[:6]}",
+        total_pages=1,
+        extraction_status="READY",
+        next_clause_seq={},
+    )
+    db.add(tender)
+    await db.flush()
+    doc = TenderDocument(
+        tender_id=tender.id,
+        document_role="PRIMARY_NIT",
+        original_filename="nit.pdf",
+        storage_path="/tmp/nit-d3.pdf",
+        file_size_bytes=100,
+        sha256_hash=sha,
+        total_pages=1,
+        processing_status="READY",
+    )
+    db.add(doc)
+    await db.flush()
+
+    reqs = []
+    for i in range(req_count):
+        r = TenderRequirement(
+            tender_id=tender.id,
+            source_document_id=doc.id,
+            requirement_code=f"TECH-{i+1:02d}",
+            extraction_version=1,
+            source_page_number=1,
+            source_text=f"Requirement {i+1}",
+            source_quote_verified=True,
+            normalized_statement=f"Requirement {i+1}",
+            explanatory_interpretation="Test",
+            primary_category="TECH",
+            secondary_categories=[],
+            requirement_type="ELIGIBILITY",
+            mandatory_status="MANDATORY",
+            review_status="CONFIRMED",
+            provenance_status="VERIFIED",
+            source_document_sha256=sha,
+        )
+        db.add(r)
+        reqs.append(r)
+    await db.flush()
+
+    for req_idx, ev_type, status in ev_specs:
+        ev = TenderRequirementEvidence(
+            tender_id=tender.id,
+            requirement_id=reqs[req_idx].id,
+            evidence_type=ev_type,
+            expected_document_name=f"{ev_type}.pdf",
+            evidence_purpose="Test evidence",
+            is_mandatory=True,
+            source_passage=f"Requirement {req_idx+1}",
+            mapping_status=status,
+        )
+        db.add(ev)
+    await db.commit()
+    return tender
+
+
+@pytest.mark.anyio
+async def test_phase2_0h1_d3_all_mapped_and_confirmed():
+    await init_db()
+    async with AsyncSessionLocal() as db:
+        org, _, headers = await create_test_officer_and_headers(db, role_name="PROCUREMENT_OFFICER")
+        tender = await _seed_d3_tender(
+            db, org.id, 2, [(0, "ISO_CERT", "CONFIRMED"), (1, "CA_CERT", "CONFIRMED")]
+        )
+    async with AsyncClient(transport=ASGITransport(app=app), base_url="http://testserver") as client:
+        d3 = (await client.get(f"/api/v1/tenders/{tender.id}/readiness", headers=headers)).json()["evidence_coverage"]
+        assert d3["status"] == "COMPLETE"
+        assert d3["completion_pct"] == 100.0
+        assert d3["counts"]["total_requirements"] == 2
+        assert d3["counts"]["mapped_requirements"] == 2
+        assert d3["counts"]["requirements_without_evidence"] == 0
+        assert d3["incomplete_reasons"] == []
+
+
+@pytest.mark.anyio
+async def test_phase2_0h1_d3_some_unmapped_with_confirmed_mappings():
+    await init_db()
+    async with AsyncSessionLocal() as db:
+        org, _, headers = await create_test_officer_and_headers(db, role_name="PROCUREMENT_OFFICER")
+        tender = await _seed_d3_tender(db, org.id, 2, [(0, "ISO_CERT", "CONFIRMED")])
+    async with AsyncClient(transport=ASGITransport(app=app), base_url="http://testserver") as client:
+        d3 = (await client.get(f"/api/v1/tenders/{tender.id}/readiness", headers=headers)).json()["evidence_coverage"]
+        assert d3["status"] == "IN_PROGRESS"
+        assert d3["completion_pct"] == 100.0
+        assert d3["counts"]["total_requirements"] == 2
+        assert d3["counts"]["mapped_requirements"] == 1
+        assert d3["counts"]["requirements_without_evidence"] == 1
+        assert any("mapped evidence expectations" in r for r in d3["incomplete_reasons"])
+
+
+@pytest.mark.anyio
+async def test_phase2_0h1_d3_suggested_only():
+    await init_db()
+    async with AsyncSessionLocal() as db:
+        org, _, headers = await create_test_officer_and_headers(db, role_name="PROCUREMENT_OFFICER")
+        tender = await _seed_d3_tender(db, org.id, 1, [(0, "ISO_CERT", "SUGGESTED")])
+    async with AsyncClient(transport=ASGITransport(app=app), base_url="http://testserver") as client:
+        d3 = (await client.get(f"/api/v1/tenders/{tender.id}/readiness", headers=headers)).json()["evidence_coverage"]
+        assert d3["status"] == "IN_PROGRESS"
+        assert d3["completion_pct"] == 0.0
+        assert d3["counts"]["suggested_mappings"] == 1
+
+
+@pytest.mark.anyio
+async def test_phase2_0h1_d3_duplicate_mappings_deduplicated():
+    await init_db()
+    async with AsyncSessionLocal() as db:
+        org, _, headers = await create_test_officer_and_headers(db, role_name="PROCUREMENT_OFFICER")
+        tender = await _seed_d3_tender(
+            db, org.id, 1, [(0, "ISO_CERT", "CONFIRMED"), (0, "ISO_CERT", "CONFIRMED")]
+        )
+    async with AsyncClient(transport=ASGITransport(app=app), base_url="http://testserver") as client:
+        d3 = (await client.get(f"/api/v1/tenders/{tender.id}/readiness", headers=headers)).json()["evidence_coverage"]
+        assert d3["status"] == "COMPLETE"
+        assert d3["counts"]["total_expectations"] == 1
+        assert d3["counts"]["confirmed_mappings"] == 1
+
+
+@pytest.mark.anyio
+async def test_phase2_0h1_d3_zero_denominator_unmapped_requirements():
+    await init_db()
+    async with AsyncSessionLocal() as db:
+        org, _, headers = await create_test_officer_and_headers(db, role_name="PROCUREMENT_OFFICER")
+        tender = await _seed_d3_tender(db, org.id, 2, [])
+    async with AsyncClient(transport=ASGITransport(app=app), base_url="http://testserver") as client:
+        d3 = (await client.get(f"/api/v1/tenders/{tender.id}/readiness", headers=headers)).json()["evidence_coverage"]
+        assert d3["status"] == "NOT_STARTED"
+        assert d3["completion_pct"] is None
+        assert d3["counts"]["total_expectations"] == 0
+        assert d3["counts"]["requirements_without_evidence"] == 2
+
+
+@pytest.mark.anyio
+async def test_phase2_0h1_d3_invalidated_and_needs_review():
+    await init_db()
+    async with AsyncSessionLocal() as db:
+        org, _, headers = await create_test_officer_and_headers(db, role_name="PROCUREMENT_OFFICER")
+        tender = await _seed_d3_tender(
+            db, org.id, 2, [(0, "ISO_CERT", "CONFIRMED"), (1, "CA_CERT", "NEEDS_REVIEW")]
+        )
+        req0 = (
+            await db.execute(
+                select(TenderRequirement).where(
+                    TenderRequirement.tender_id == tender.id,
+                    TenderRequirement.requirement_code == "TECH-01",
+                )
+            )
+        ).scalar_one()
+        req0.provenance_status = "SOURCE_CHANGED"
+        await db.commit()
+    async with AsyncClient(transport=ASGITransport(app=app), base_url="http://testserver") as client:
+        d3 = (await client.get(f"/api/v1/tenders/{tender.id}/readiness", headers=headers)).json()["evidence_coverage"]
+        assert d3["status"] == "REQUIRES_ATTENTION"
+        assert d3["counts"]["invalidated_mappings"] == 1
+        assert d3["counts"]["needs_review_mappings"] == 1
+
+
+@pytest.mark.anyio
+async def test_phase2_0h1_d3_partially_reviewed():
+    await init_db()
+    async with AsyncSessionLocal() as db:
+        org, _, headers = await create_test_officer_and_headers(db, role_name="PROCUREMENT_OFFICER")
+        tender = await _seed_d3_tender(
+            db, org.id, 2, [(0, "ISO_CERT", "CONFIRMED"), (1, "CA_CERT", "SUGGESTED")]
+        )
+    async with AsyncClient(transport=ASGITransport(app=app), base_url="http://testserver") as client:
+        d3 = (await client.get(f"/api/v1/tenders/{tender.id}/readiness", headers=headers)).json()["evidence_coverage"]
+        assert d3["status"] == "IN_PROGRESS"
+        assert d3["completion_pct"] == 50.0
+        assert d3["counts"]["confirmed_mappings"] == 1
+        assert d3["counts"]["suggested_mappings"] == 1

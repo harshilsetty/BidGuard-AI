@@ -746,3 +746,95 @@ test("Phase 2.0G: fetchTenderReadiness returns deterministic four-dimension read
   assert.equal(readiness.conflict_and_milestones.completion_pct, null);
   clearAccessToken();
 });
+
+test("Phase 2.0G.2: readiness state machine handles loading, error classification, retry, and tender-switch races", async () => {
+  const { classifyReadinessError, createReadinessController } = await import(
+    "../src/lib/readiness-state"
+  );
+
+  // 1. Error classification produces safe user-facing messages (never internal stack/SQL)
+  assert.match(classifyReadinessError(new ApiError(0, "TypeError: ECONNREFUSED")), /network connection/i);
+  assert.match(classifyReadinessError(new ApiError(401, "Expired")), /session has expired/i);
+  assert.match(classifyReadinessError(new ApiError(403, "Forbidden")), /permission/i);
+  assert.match(classifyReadinessError(new ApiError(404, "Not found")), /not found or you do not have access/i);
+  assert.match(classifyReadinessError(new ApiError(500, "SELECT * FROM secret_table")), /server error/i);
+  assert.equal(classifyReadinessError(new ApiError(500, "SELECT * FROM secret_table")).includes("SELECT"), false);
+
+  const makePayload = (tenderId: string) => ({
+    tender_id: tenderId,
+    assessed_at: "2026-11-29T00:00:00Z",
+    rules_version: "2.0G.1",
+    label: "Tender Intelligence Readiness",
+    overall_status: "IN_PROGRESS",
+    extraction_completeness: { dimension: "EXTRACTION_COMPLETENESS", label: "Extraction Completeness", status: "COMPLETE", completion_pct: 100, counts: {}, incomplete_reasons: [], warnings: [] },
+    requirement_review: { dimension: "REQUIREMENT_REVIEW", label: "Requirement Review Progress", status: "IN_PROGRESS", completion_pct: 50, counts: {}, incomplete_reasons: [], warnings: [] },
+    evidence_coverage: { dimension: "EVIDENCE_COVERAGE", label: "Evidence and Checklist Coverage", status: "NOT_STARTED", completion_pct: null, counts: {}, incomplete_reasons: [], warnings: [] },
+    conflict_and_milestones: { dimension: "CONFLICT_AND_MILESTONES", label: "Conflict and Milestone Status", status: "COMPLETE", completion_pct: null, counts: {}, incomplete_reasons: [], warnings: [] },
+    important_dates: [],
+    checklist: [],
+  });
+
+  // 2. Failure -> error state -> failed retry -> successful retry
+  let attempt = 0;
+  const states: Array<{ status: string; tenderId?: string; error: string | null }> = [];
+  const ctrl = createReadinessController(async (tid) => {
+    attempt += 1;
+    if (attempt <= 2) {
+      throw new ApiError(500, "Internal DB error");
+    }
+    return makePayload(tid);
+  });
+
+  await ctrl.load("t-1", (s) => states.push({ status: s.status, tenderId: s.data?.tender_id, error: s.error }));
+  assert.equal(states[0].status, "loading");
+  assert.equal(states[1].status, "error");
+  assert.match(states[1].error || "", /server error/i);
+
+  // Failed retry retains error state
+  await ctrl.load("t-1", (s) => states.push({ status: s.status, tenderId: s.data?.tender_id, error: s.error }));
+  assert.equal(states[states.length - 1].status, "error");
+
+  // Successful retry clears error and renders data
+  await ctrl.load("t-1", (s) => states.push({ status: s.status, tenderId: s.data?.tender_id, error: s.error }));
+  assert.equal(states[states.length - 1].status, "success");
+  assert.equal(states[states.length - 1].tenderId, "t-1");
+  assert.equal(states[states.length - 1].error, null);
+
+  // 3. Race condition: slow t-old response cannot overwrite newer t-new response
+  let resolveOld!: (v: any) => void;
+  let resolveNew!: (v: any) => void;
+  const raceCtrl = createReadinessController(
+    (tid) =>
+      new Promise((resolve) => {
+        if (tid === "t-old") resolveOld = resolve;
+        else resolveNew = resolve;
+      })
+  );
+  const raceStates: Array<{ status: string; tenderId?: string }> = [];
+  const pOld = raceCtrl.load("t-old", (s) => raceStates.push({ status: s.status, tenderId: s.data?.tender_id }));
+  const pNew = raceCtrl.load("t-new", (s) => raceStates.push({ status: s.status, tenderId: s.data?.tender_id }));
+  // Loading cleared stale data immediately on tender switch
+  assert.equal(raceStates[raceStates.length - 1].status, "loading");
+  assert.equal(raceStates[raceStates.length - 1].tenderId, undefined);
+
+  resolveNew(makePayload("t-new"));
+  await pNew;
+  assert.equal(raceStates[raceStates.length - 1].tenderId, "t-new");
+
+  // Now resolve stale t-old -> must be ignored!
+  resolveOld(makePayload("t-old"));
+  await pOld;
+  assert.equal(raceStates[raceStates.length - 1].tenderId, "t-new");
+
+  // 4. Disposal prevents post-unmount updates
+  let resolveAfterDispose!: (v: any) => void;
+  const disposeCtrl = createReadinessController(
+    () => new Promise((resolve) => { resolveAfterDispose = resolve; })
+  );
+  const dispStates: string[] = [];
+  const pDisp = disposeCtrl.load("t-disp", (s) => dispStates.push(s.status));
+  disposeCtrl.dispose();
+  resolveAfterDispose(makePayload("t-disp"));
+  await pDisp;
+  assert.deepEqual(dispStates, ["loading"]);
+});

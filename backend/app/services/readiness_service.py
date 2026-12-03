@@ -310,6 +310,10 @@ class TenderReadinessService:
                 if suggested_ev > 0:
                     d3_reasons.append(f"{suggested_ev} AI-suggested mapping(s) await human confirmation.")
                 if reqs_without_ev > 0:
+                    d3_reasons.append(
+                        f"{reqs_without_ev} requirement(s) have no mapped evidence expectations yet "
+                        "(completion_pct reflects confirmed mappings among mapped expectations only)."
+                    )
                     d3_warnings.append(f"{reqs_without_ev} requirement(s) have no mapped evidence expectations.")
 
         dim3 = {
@@ -318,6 +322,8 @@ class TenderReadinessService:
             "status": d3_status,
             "completion_pct": d3_pct,
             "counts": {
+                "total_requirements": len(reqs),
+                "mapped_requirements": len(reqs_with_ev),
                 "total_expectations": total_ev,
                 "suggested_mappings": suggested_ev,
                 "confirmed_mappings": confirmed_ev,

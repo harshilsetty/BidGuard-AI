@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import {
@@ -12,12 +12,12 @@ import {
   fetchTenderRequirements,
   fetchTenderReviewWorkload,
 } from "@/lib/api-client";
+import { createReadinessController, type ReadinessState } from "@/lib/readiness-state";
 import type {
   ReviewQueueItem,
   ReviewWorkloadSummary,
   Tender,
   TenderDocument,
-  TenderReadinessResponse,
 } from "@/lib/types";
 import { useAuth } from "@/context/AuthContext";
 import { TenderDocumentsPanel } from "@/components/TenderDocumentsPanel";
@@ -116,7 +116,12 @@ export function TenderLensWorkspace({ tenderId }: { tenderId: string }) {
   const [reqTotal, setReqTotal] = useState<number>(0);
   const [conflictTotal, setConflictTotal] = useState<number>(0);
   const [workload, setWorkload] = useState<ReviewWorkloadSummary | null>(null);
-  const [readiness, setReadiness] = useState<TenderReadinessResponse | null>(null);
+  const [readinessState, setReadinessState] = useState<ReadinessState>({
+    status: "loading",
+    data: null,
+    error: null,
+  });
+  const readinessControllerRef = useRef(createReadinessController(fetchTenderReadiness));
   const [overviewLoading, setOverviewLoading] = useState(true);
   const [overviewError, setOverviewError] = useState<string | null>(null);
 
@@ -132,24 +137,26 @@ export function TenderLensWorkspace({ tenderId }: { tenderId: string }) {
     router.replace(`${pathname}?${params.toString()}`, { scroll: false });
   };
 
+  const loadReadiness = useCallback(async () => {
+    await readinessControllerRef.current.load(tenderId, setReadinessState);
+  }, [tenderId]);
+
   const loadOverview = useCallback(async () => {
     setOverviewLoading(true);
     setOverviewError(null);
     try {
-      const [tenderRes, docsRes, reqsRes, confRes, wlRes, readyRes] = await Promise.all([
+      const [tenderRes, docsRes, reqsRes, confRes, wlRes] = await Promise.all([
         fetchTenderDetail(tenderId),
         fetchTenderDocuments(tenderId),
         fetchTenderRequirements(tenderId, { limit: 1, offset: 0 }),
         fetchTenderConflicts(tenderId, 1, 0),
         fetchTenderReviewWorkload(tenderId).catch(() => null),
-        fetchTenderReadiness(tenderId).catch(() => null),
       ]);
       setTender(tenderRes);
       setDocuments(docsRes);
       setReqTotal(reqsRes.total);
       setConflictTotal(confRes.total);
       setWorkload(wlRes);
-      setReadiness(readyRes);
     } catch (err: any) {
       setOverviewError(err?.message || "Failed to load TenderLens workspace overview.");
     } finally {
@@ -180,6 +187,17 @@ export function TenderLensWorkspace({ tenderId }: { tenderId: string }) {
   useEffect(() => {
     loadOverview();
   }, [loadOverview]);
+
+  useEffect(() => {
+    loadReadiness();
+  }, [loadReadiness]);
+
+  useEffect(() => {
+    const controller = readinessControllerRef.current;
+    return () => {
+      controller.dispose();
+    };
+  }, []);
 
   useEffect(() => {
     loadEvidenceTab();
@@ -365,9 +383,17 @@ export function TenderLensWorkspace({ tenderId }: { tenderId: string }) {
 
       {activeTab === "readiness" && (
         <div className="space-y-4">
-          {!readiness ? (
+          {readinessState.status === "loading" ? (
             <LoadingState message="Calculating deterministic Tender Intelligence Readiness..." />
+          ) : readinessState.status === "error" || !readinessState.data ? (
+            <ErrorState
+              message={readinessState.error || "Failed to load tender intelligence readiness."}
+              onRetry={loadReadiness}
+            />
           ) : (
+            (() => {
+              const readiness = readinessState.data;
+              return (
             <>
               <div className="bg-white border border-[#E9EEF5] rounded-xl p-5 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <div>
@@ -394,7 +420,7 @@ export function TenderLensWorkspace({ tenderId }: { tenderId: string }) {
                 </div>
                 <button
                   type="button"
-                  onClick={loadOverview}
+                  onClick={loadReadiness}
                   className="px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#F8FAFC] hover:bg-[#EAF2FA] border border-[#E9EEF5] text-[#101C32] inline-flex items-center space-x-1.5 self-start"
                 >
                   <RefreshCw className="w-3.5 h-3.5" />
@@ -416,8 +442,19 @@ export function TenderLensWorkspace({ tenderId }: { tenderId: string }) {
                     <div className="flex items-center justify-between gap-2">
                       <h3 className="text-xs font-bold text-[#101C32]">{dim.label}</h3>
                       <div className="flex items-center gap-2">
-                        <span className="text-xs font-mono font-semibold text-[#1769AA]">
-                          {dim.completion_pct !== null ? `${dim.completion_pct}%` : "N/A"}
+                        <span
+                          className="text-xs font-mono font-semibold text-[#1769AA]"
+                          title={
+                            dim.dimension === "EVIDENCE_COVERAGE"
+                              ? "Confirmed mappings among currently mapped expectations"
+                              : undefined
+                          }
+                        >
+                          {dim.completion_pct !== null
+                            ? dim.dimension === "EVIDENCE_COVERAGE"
+                              ? `${dim.completion_pct}% mapped confirmed`
+                              : `${dim.completion_pct}%`
+                            : "N/A"}
                         </span>
                         <StatusIndicator
                           label={dim.status}
@@ -511,6 +548,8 @@ export function TenderLensWorkspace({ tenderId }: { tenderId: string }) {
                 </div>
               </div>
             </>
+              );
+            })()
           )}
         </div>
       )}
