@@ -56,7 +56,9 @@ from app.schemas.tender import (
     ReviewQueueListResponse,
     ReviewDecisionHistoryListResponse,
     ReviewWorkloadSummaryResponse,
+    TenderReadinessResponse,
 )
+from app.services.readiness_service import TenderReadinessService
 from app.services.requirement_provenance_service import TenderRequirementProvenanceService
 from app.services.requirement_conflict_service import TenderRequirementConflictService
 from app.services.requirement_evidence_service import TenderRequirementEvidenceService
@@ -1435,3 +1437,20 @@ async def list_tender_review_history(
         offset=offset,
         items=[ReviewDecisionResponse.model_validate(r) for r in rows],
     )
+
+
+# ==============================================================================
+# Phase 2.0G: Deterministic Bid Readiness Assessment
+# ==============================================================================
+
+
+@router.get("/{tender_id}/readiness", response_model=TenderReadinessResponse)
+async def get_tender_readiness(
+    tender_id: UUID,
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(require_permission("tender:read")),
+):
+    """Compute deterministic, read-only Tender Intelligence Readiness across four dimensions."""
+    await get_authorized_tender(tender_id, current_user, db)
+    assessment = await TenderReadinessService.assess_tender_readiness(db, tender_id)
+    return TenderReadinessResponse(**assessment)

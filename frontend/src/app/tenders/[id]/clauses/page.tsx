@@ -238,6 +238,13 @@ export default function TenderClausesPage({
 
           <div className="flex flex-wrap items-center gap-3">
             <button
+              onClick={() => router.push(`/tenders/${tenderId}/workspace`)}
+              className="inline-flex items-center space-x-1.5 px-3.5 py-2 bg-[#101C32] hover:opacity-90 text-white rounded-lg text-xs font-semibold transition shadow-xs"
+            >
+              <BookOpen className="w-3.5 h-3.5" />
+              <span>Open Unified TenderLens Workspace</span>
+            </button>
+            <button
               onClick={() => setIsAddModalOpen(true)}
               className="inline-flex items-center space-x-1.5 px-3.5 py-2 bg-white hover:bg-[#F5F8FB] border border-[#E9EEF5] text-[#2B3A55] rounded-lg text-xs font-semibold transition shadow-2xs"
             >

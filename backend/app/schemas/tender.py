@@ -371,3 +371,48 @@ class ReviewWorkloadSummaryResponse(BaseModel):
     conflict_count: int
     evidence_count: int
     unassigned_count: int
+
+
+# ==============================================================================
+# Phase 2.0G: Deterministic Bid Readiness Assessment Schemas
+# ==============================================================================
+
+
+class ReadinessDimensionResponse(BaseModel):
+    dimension: str
+    label: str
+    status: str
+    completion_pct: Optional[float] = None
+    counts: Dict[str, int]
+    incomplete_reasons: List[str]
+    warnings: List[str]
+
+
+class ReadinessImportantDateResponse(BaseModel):
+    label: str
+    extracted_value: str
+    source_document_id: UUID
+    source_document_name: str
+    source_page_number: int
+    verification_status: str
+
+
+class ReadinessChecklistItemResponse(BaseModel):
+    key: str
+    title: str
+    target_tab: str
+    severity: str
+
+
+class TenderReadinessResponse(BaseModel):
+    tender_id: UUID
+    assessed_at: datetime
+    rules_version: str
+    label: str
+    overall_status: str
+    extraction_completeness: ReadinessDimensionResponse
+    requirement_review: ReadinessDimensionResponse
+    evidence_coverage: ReadinessDimensionResponse
+    conflict_and_milestones: ReadinessDimensionResponse
+    important_dates: List[ReadinessImportantDateResponse]
+    checklist: List[ReadinessChecklistItemResponse]

@@ -1025,3 +1025,43 @@ export interface ReviewWorkloadSummary {
   evidence_count: number;
   unassigned_count: number;
 }
+
+export interface ReadinessDimension {
+  dimension: string;
+  label: string;
+  status: string;
+  completion_pct: number | null;
+  counts: Record<string, number>;
+  incomplete_reasons: string[];
+  warnings: string[];
+}
+
+export interface ReadinessImportantDate {
+  label: string;
+  extracted_value: string;
+  source_document_id: string;
+  source_document_name: string;
+  source_page_number: number;
+  verification_status: string;
+}
+
+export interface ReadinessChecklistItem {
+  key: string;
+  title: string;
+  target_tab: string;
+  severity: string;
+}
+
+export interface TenderReadinessResponse {
+  tender_id: string;
+  assessed_at: string;
+  rules_version: string;
+  label: string;
+  overall_status: string;
+  extraction_completeness: ReadinessDimension;
+  requirement_review: ReadinessDimension;
+  evidence_coverage: ReadinessDimension;
+  conflict_and_milestones: ReadinessDimension;
+  important_dates: ReadinessImportantDate[];
+  checklist: ReadinessChecklistItem[];
+}

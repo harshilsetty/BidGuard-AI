@@ -613,3 +613,136 @@ test("Phase 2.0B: async document processing enqueue (202), job polling, retry, a
   assert.equal(pages.total, 1);
   clearAccessToken();
 });
+
+test("Phase 2.0F: TenderLens Workspace route RBAC, tenderlens-review-queue, assignment, and decision APIs", async () => {
+  resetAuthStoreForTest();
+  setAccessToken("valid-token", 900);
+
+  const officer = makeProfile();
+  assert.equal(canAccessRoute(officer, "/tenders/tender-1/workspace"), true);
+  assert.equal(canAccessRoute(null, "/tenders/tender-1/workspace"), false);
+
+  const {
+    fetchTenderLensReviewQueue,
+    fetchTenderReviewWorkload,
+    assignTenderReviewer,
+    submitTenderReviewDecision,
+    fetchTenderReviewHistory,
+  } = await import("../src/lib/api-client");
+
+  (globalThis as any).fetch = async (input: RequestInfo | URL, init?: RequestInit) => {
+    const url = String(input);
+    if (url.includes("/tenderlens-review-queue")) {
+      return new Response(
+        JSON.stringify({ tender_id: "tender-1", total: 1, limit: 50, offset: 0, items: [] }),
+        { status: 200, headers: { "Content-Type": "application/json" } }
+      );
+    }
+    if (url.endsWith("/review-workload")) {
+      return new Response(
+        JSON.stringify({
+          tender_id: "tender-1",
+          pending_count: 1,
+          confirmed_count: 0,
+          rejected_count: 0,
+          needs_clarification_count: 0,
+          conflict_count: 0,
+          evidence_count: 1,
+          unassigned_count: 1,
+        }),
+        { status: 200, headers: { "Content-Type": "application/json" } }
+      );
+    }
+    if (url.endsWith("/review-assignments") && init?.method === "POST") {
+      return new Response(
+        JSON.stringify({
+          object_type: "REQUIREMENT",
+          object_id: "req-1",
+          new_status: "DRAFT",
+          review_version: 2,
+          assigned_reviewer_id: "user-2",
+          decision: { id: "dec-1", decision_type: "ASSIGN" },
+        }),
+        { status: 200, headers: { "Content-Type": "application/json" } }
+      );
+    }
+    if (url.endsWith("/review-decisions") && init?.method === "POST") {
+      return new Response(JSON.stringify({ detail: "Stale review version" }), {
+        status: 409,
+        headers: { "Content-Type": "application/json" },
+      });
+    }
+    if (url.endsWith("/review-history?")) {
+      return new Response(
+        JSON.stringify({ tender_id: "tender-1", total: 1, limit: 50, offset: 0, items: [] }),
+        { status: 200, headers: { "Content-Type": "application/json" } }
+      );
+    }
+    throw new Error(`Unexpected URL: ${url}`);
+  };
+
+  const q = await fetchTenderLensReviewQueue("tender-1", { object_type: "EVIDENCE" });
+  assert.equal(q.total, 1);
+
+  const wl = await fetchTenderReviewWorkload("tender-1");
+  assert.equal(wl.pending_count, 1);
+
+  const assignRes = await assignTenderReviewer("tender-1", {
+    object_type: "REQUIREMENT",
+    object_id: "req-1",
+    assignee_user_id: "user-2",
+    expected_version: 1,
+  });
+  assert.equal(assignRes.review_version, 2);
+  assert.equal(assignRes.assigned_reviewer_id, "user-2");
+
+  await assert.rejects(
+    () =>
+      submitTenderReviewDecision("tender-1", {
+        object_type: "REQUIREMENT",
+        object_id: "req-1",
+        decision_type: "CONFIRM",
+        expected_version: 1,
+      }),
+    (err: unknown) => err instanceof ApiError && err.status === 409
+  );
+
+  const hist = await fetchTenderReviewHistory("tender-1");
+  assert.equal(hist.total, 1);
+  clearAccessToken();
+});
+
+test("Phase 2.0G: fetchTenderReadiness returns deterministic four-dimension readiness", async () => {
+  resetAuthStoreForTest();
+  setAccessToken("valid-token", 900);
+
+  const { fetchTenderReadiness } = await import("../src/lib/api-client");
+  (globalThis as any).fetch = async (input: RequestInfo | URL) => {
+    const url = String(input);
+    if (url.endsWith("/readiness")) {
+      return new Response(
+        JSON.stringify({
+          tender_id: "tender-1",
+          assessed_at: "2026-11-29T00:00:00Z",
+          rules_version: "2.0G.1",
+          label: "Tender Intelligence Readiness",
+          overall_status: "REQUIRES_ATTENTION",
+          extraction_completeness: { dimension: "EXTRACTION_COMPLETENESS", label: "Extraction Completeness", status: "COMPLETE", completion_pct: 100, counts: {}, incomplete_reasons: [], warnings: [] },
+          requirement_review: { dimension: "REQUIREMENT_REVIEW", label: "Requirement Review Progress", status: "REQUIRES_ATTENTION", completion_pct: 50, counts: {}, incomplete_reasons: [], warnings: [] },
+          evidence_coverage: { dimension: "EVIDENCE_COVERAGE", label: "Evidence and Checklist Coverage", status: "IN_PROGRESS", completion_pct: 0, counts: {}, incomplete_reasons: [], warnings: [] },
+          conflict_and_milestones: { dimension: "CONFLICT_AND_MILESTONES", label: "Conflict and Milestone Status", status: "COMPLETE", completion_pct: null, counts: {}, incomplete_reasons: [], warnings: [] },
+          important_dates: [],
+          checklist: [],
+        }),
+        { status: 200, headers: { "Content-Type": "application/json" } }
+      );
+    }
+    throw new Error(`Unexpected URL: ${url}`);
+  };
+
+  const readiness = await fetchTenderReadiness("tender-1");
+  assert.equal(readiness.overall_status, "REQUIRES_ATTENTION");
+  assert.equal(readiness.extraction_completeness.completion_pct, 100);
+  assert.equal(readiness.conflict_and_milestones.completion_pct, null);
+  clearAccessToken();
+});

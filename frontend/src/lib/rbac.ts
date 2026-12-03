@@ -95,6 +95,11 @@ export const ROUTE_POLICIES: RoutePolicy[] = [
     description: "Tender clause review",
   },
   {
+    pattern: /^\/tenders\/[^/]+\/workspace\/?$/,
+    requiredPermissions: ["tender:read"],
+    description: "TenderLens unified intelligence and review workspace",
+  },
+  {
     pattern: /^\/tenders\/[^/]+\/bidders\/?$/,
     requiredPermissions: ["tender:read"],
     description: "Tender bidders management",

@@ -1115,3 +1115,17 @@ export async function fetchTenderReviewHistory(
     "Failed to load decision history"
   );
 }
+
+// ====================================================
+// Phase 2.0G Deterministic Bid Readiness Assessment
+// ====================================================
+
+export async function fetchTenderReadiness(
+  tenderId: string
+): Promise<import("./types").TenderReadinessResponse> {
+  return apiFetch<import("./types").TenderReadinessResponse>(
+    `/api/v1/tenders/${encodeURIComponent(tenderId)}/readiness`,
+    { cache: "no-store" },
+    "Failed to load tender intelligence readiness"
+  );
+}
