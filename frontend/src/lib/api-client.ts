@@ -1129,3 +1129,147 @@ export async function fetchTenderReadiness(
     "Failed to load tender intelligence readiness"
   );
 }
+
+// ====================================================
+// Phase 2.1B Bid Submission & Document Intake
+// ====================================================
+
+export async function fetchTenderSubmissions(
+  tenderId: string
+): Promise<import("./types").BidSubmissionItem[]> {
+  return apiFetch<import("./types").BidSubmissionItem[]>(
+    `/api/v1/tenders/${encodeURIComponent(tenderId)}/submissions`,
+    { cache: "no-store" },
+    "Failed to load bid submissions"
+  );
+}
+
+export async function createBidSubmission(
+  tenderId: string,
+  payload: { supersedes_submission_id?: string | null; submission_reference?: string | null } = {}
+): Promise<import("./types").BidSubmissionItem> {
+  return apiFetch<import("./types").BidSubmissionItem>(
+    `/api/v1/tenders/${encodeURIComponent(tenderId)}/submissions`,
+    {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ tender_id: tenderId, ...payload }),
+    },
+    "Failed to create bid submission"
+  );
+}
+
+export async function withdrawBidSubmission(
+  submissionId: string
+): Promise<import("./types").BidSubmissionItem> {
+  return apiFetch<import("./types").BidSubmissionItem>(
+    `/api/v1/submissions/${encodeURIComponent(submissionId)}/withdraw`,
+    { method: "POST" },
+    "Failed to withdraw bid submission"
+  );
+}
+
+export async function uploadBidderDocument(
+  submissionId: string,
+  file: File,
+  documentCategory: string
+): Promise<import("./types").BidderDocumentItem> {
+  const formData = new FormData();
+  formData.append("file", file);
+  formData.append("document_category", documentCategory);
+  return apiFetch<import("./types").BidderDocumentItem>(
+    `/api/v1/submissions/${encodeURIComponent(submissionId)}/documents`,
+    {
+      method: "POST",
+      body: formData,
+    },
+    "Failed to upload bidder PDF document"
+  );
+}
+
+export async function enqueueBidderDocumentProcessing(
+  submissionId: string,
+  documentId: string
+): Promise<TenderProcessingJob> {
+  return apiFetch<TenderProcessingJob>(
+    `/api/v1/submissions/${encodeURIComponent(submissionId)}/documents/${encodeURIComponent(documentId)}/process`,
+    { method: "POST" },
+    "Failed to enqueue bidder document processing"
+  );
+}
+
+export async function fetchBidderJobStatus(
+  submissionId: string,
+  jobId: string
+): Promise<TenderProcessingJob> {
+  return apiFetch<TenderProcessingJob>(
+    `/api/v1/submissions/${encodeURIComponent(submissionId)}/jobs/${encodeURIComponent(jobId)}`,
+    { cache: "no-store" },
+    "Failed to fetch bidder processing job status"
+  );
+}
+
+export async function fetchBidderDocumentPages(
+  submissionId: string,
+  documentId: string,
+  limit = 50,
+  offset = 0
+): Promise<import("./types").BidderDocumentPagesListResponse> {
+  return apiFetch<import("./types").BidderDocumentPagesListResponse>(
+    `/api/v1/submissions/${encodeURIComponent(submissionId)}/documents/${encodeURIComponent(documentId)}/pages?limit=${limit}&offset=${offset}`,
+    { cache: "no-store" },
+    "Failed to load extracted bidder document pages"
+  );
+}
+
+export async function enqueueBidderEvidenceExtraction(
+  submissionId: string,
+  documentId: string
+): Promise<TenderProcessingJob> {
+  return apiFetch<TenderProcessingJob>(
+    `/api/v1/submissions/${encodeURIComponent(submissionId)}/documents/${encodeURIComponent(documentId)}/extract-evidence`,
+    { method: "POST" },
+    "Failed to enqueue bidder evidence extraction"
+  );
+}
+
+export async function fetchSubmissionEvidence(
+  submissionId: string,
+  params?: {
+    documentId?: string;
+    evidenceType?: string;
+    extractionStatus?: string;
+  }
+): Promise<import("./types").BidderExtractedEvidenceItem[]> {
+  const qs = new URLSearchParams();
+  if (params?.documentId) qs.set("document_id", params.documentId);
+  if (params?.evidenceType) qs.set("evidence_type", params.evidenceType);
+  if (params?.extractionStatus) qs.set("extraction_status", params.extractionStatus);
+  const suffix = qs.toString() ? `?${qs.toString()}` : "";
+  return apiFetch<import("./types").BidderExtractedEvidenceItem[]>(
+    `/api/v1/submissions/${encodeURIComponent(submissionId)}/evidence${suffix}`,
+    { cache: "no-store" },
+    "Failed to load extracted bidder evidence"
+  );
+}
+
+export async function enqueueSubmissionMapping(
+  submissionId: string,
+  recalculate = false
+): Promise<TenderProcessingJob> {
+  return apiFetch<TenderProcessingJob>(
+    `/api/v1/submissions/${encodeURIComponent(submissionId)}/map-evidence?recalculate=${recalculate ? "true" : "false"}`,
+    { method: "POST" },
+    "Failed to enqueue requirement-to-evidence mapping"
+  );
+}
+
+export async function fetchSubmissionMappings(
+  submissionId: string
+): Promise<import("./types").SubmissionMappingsOverview> {
+  return apiFetch<import("./types").SubmissionMappingsOverview>(
+    `/api/v1/submissions/${encodeURIComponent(submissionId)}/mappings`,
+    { cache: "no-store" },
+    "Failed to load requirement-to-evidence mappings"
+  );
+}

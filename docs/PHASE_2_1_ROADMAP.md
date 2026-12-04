@@ -1,0 +1,14 @@
+# Phase 2.1 — Implementation Roadmap (Phases 2.1B–2.1G)
+
+| Phase | Scope | Key Deliverables | Acceptance Gate |
+| :--- | :--- | :--- | :--- |
+| **2.1B** | **Domain Schema, RLS & Submission Intake** | Alembic migration `0014` (`bid_submissions`, `bidder_documents`, `bidder_document_pages`, dual-tenant `FORCE ROW LEVEL SECURITY`), submission CRUD + secure PDF upload, `BIDDER_PAGE_EXTRACTION` worker reuse | Dual-tenant RLS tests under `bidguard_app`, SHA-256 integrity, Golden Demo untouched |
+| **2.1C** | **Bidder Evidence Extraction & Normalization** | `bidder_extracted_evidences` table, `BIDDER_EVIDENCE_EXTRACTION` async job via `TenderProcessingWorkerManager`, deterministic payload normalization + `source_quote_verified` | Live NIM + fail-closed tests, worker ownership-generation fencing tests |
+| **2.1D** | **Evidence-to-Requirement Linking** | `requirement_evidence_links` many-to-many table, deterministic type/entity matcher + AI candidate suggestions, human confirmation/rejection | 1-to-many / many-to-many linking tests, no auto-confirmation |
+| **2.1E** | **Deterministic Compliance Evaluation Engine** | `compliance_assessments` + immutable `compliance_assessment_snapshots`, versioned deterministic rules (`RULE_DOC_PRESENCE`, `RULE_NUMERIC_THRESHOLD`, `RULE_DATE_VALIDITY`, `RULE_EXPERIENCE_COUNT`, `RULE_IDENTIFIER_MATCH`, `RULE_DECLARATION_PRESENCE`), stale invalidation | 7 independent dimension assertions, contradiction & missing-evidence tests |
+| **2.1F** | **Human Review & Audit Integration** | Extend `ReviewDecision` (`COMPLIANCE_ASSESSMENT`, `EXTRACTED_EVIDENCE`, `EVIDENCE_LINK`) with `review_version` optimistic concurrency + `trg_review_decisions_immutable` | Append-only DB immutability tests, concurrency conflict (`409`) tests |
+| **2.1G** | **Submission Workspace UI & E2E Acceptance** | `/tenders/[id]/submissions/[submissionId]` workspace (`overview`, `documents`, `evidence`, `mapping`, `assessment`, `review`, `history`), traceability drawer, full Chrome CDP E2E + Golden Demo regression | 0 TS errors, full backend + frontend + browser E2E + Golden Demo pass |
+
+## Backlog Items (Phase 2.1B.3 Defense-in-Depth Observations)
+1. **SQL RLS `eligible_bidder_org_ids` filtering:** `tenders_select_policy` and `tender_publications_select_policy` currently enforce `is_published_for_bidding = true` in SQL while `eligible_bidder_org_ids` is enforced at the API/service layer (`get_tender_for_bidder_submission`, `list_eligible_published_tenders`). Consider adding JSONB/array membership checks in SQL RLS for invite-only tenders.
+2. **DB-level cross-tender/cross-bidder supersession FK:** `bid_submissions.supersedes_submission_id` is currently a single-column FK enforced against cross-tender/cross-bidder supersession in `create_bid_submission`. Consider adding a composite FK `(supersedes_submission_id, tender_id, bidder_organization_id)` in a future hardening migration.

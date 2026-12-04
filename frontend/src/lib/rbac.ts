@@ -100,6 +100,11 @@ export const ROUTE_POLICIES: RoutePolicy[] = [
     description: "TenderLens unified intelligence and review workspace",
   },
   {
+    pattern: /^\/tenders\/[^/]+\/submissions\/?$/,
+    requiredPermissions: ["bid_submission:read"],
+    description: "BidGuard Compliance bid submission & document intake",
+  },
+  {
     pattern: /^\/tenders\/[^/]+\/bidders\/?$/,
     requiredPermissions: ["tender:read"],
     description: "Tender bidders management",

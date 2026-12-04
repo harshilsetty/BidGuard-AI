@@ -9,6 +9,7 @@ from app.api.v1.statutory import router as statutory_router
 from app.api.v1.verification_intelligence import router as verification_intelligence_router
 from app.api.v1.audit import router as audit_router
 from app.api.v1.organizations import router as organizations_router
+from app.api.v1.submissions import router as submissions_router
 
 api_router = APIRouter()
 
@@ -18,6 +19,7 @@ api_router.include_router(auth_router, prefix="/v1")
 api_router.include_router(organizations_router, prefix="/v1")
 api_router.include_router(audit_router, prefix="/v1")
 api_router.include_router(tenders_router, prefix="/v1")
+api_router.include_router(submissions_router, prefix="/v1")
 api_router.include_router(bidders_router, prefix="/v1")
 api_router.include_router(evaluations_router, prefix="/v1")
 api_router.include_router(mock_sources_router, prefix="/v1")

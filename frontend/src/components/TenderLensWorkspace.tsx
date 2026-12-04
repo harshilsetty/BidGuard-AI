@@ -239,6 +239,12 @@ export function TenderLensWorkspace({ tenderId }: { tenderId: string }) {
               Legacy Clauses View
             </Link>
             <Link
+              href={`/tenders/${tenderId}/submissions`}
+              className="px-3 py-1.5 rounded-lg text-xs font-semibold bg-white hover:bg-[#F8FAFC] border border-[#E9EEF5] text-[#0F2D5B]"
+            >
+              Bid Submissions
+            </Link>
+            <Link
               href={`/tenders/${tenderId}/bidders`}
               className="px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#101C32] hover:opacity-90 text-white inline-flex items-center space-x-1"
             >

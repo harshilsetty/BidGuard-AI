@@ -103,7 +103,19 @@ class TenderProcessingJob(Base, BaseModelMixin):
     tender_document_id = Column(
         UUID(as_uuid=True),
         ForeignKey("tender_documents.id", ondelete="CASCADE"),
-        nullable=False,
+        nullable=True,
+        index=True,
+    )
+    bid_submission_id = Column(
+        UUID(as_uuid=True),
+        ForeignKey("bid_submissions.id", ondelete="CASCADE"),
+        nullable=True,
+        index=True,
+    )
+    bidder_document_id = Column(
+        UUID(as_uuid=True),
+        ForeignKey("bidder_documents.id", ondelete="CASCADE"),
+        nullable=True,
         index=True,
     )
     job_type = Column(String(50), default="PAGE_EXTRACTION", nullable=False)
@@ -127,6 +139,8 @@ class TenderProcessingJob(Base, BaseModelMixin):
     completed_at = Column(DateTime(timezone=True), nullable=True)
 
     document = relationship("TenderDocument", back_populates="processing_jobs")
+    bid_submission = relationship("BidSubmission", back_populates="processing_jobs")
+    bidder_document = relationship("BidderDocument", back_populates="processing_jobs")
 
 
 class TenderDocumentPage(Base, BaseModelMixin):

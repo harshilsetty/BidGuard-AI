@@ -1,0 +1,17 @@
+# Phase 2.1B.2 — Security, RLS & Integrity Remediation Report
+
+## 1. Remediation Summary
+
+All confirmed findings from the Phase 2.1B.1 independent audit (`P1-1`, `P1-2`, `P2-1`, `P2-2`, `P2-3`, `P2-4`, `P3-1`) were remediated via Alembic migration `0015_phase2_1b2_remediation` and targeted service/API/worker/frontend updates without modifying historical migrations, TenderLens workflows, or Golden Demo fixtures.
+
+## 2. Finding-by-Finding Remediation Matrix
+
+| ID | Root Cause | Implemented Change | Key Files |
+| :--- | :--- | :--- | :--- |
+| **P1-1** | `create_bid_submission` called single-org `get_authorized_tender`, blocking external `BIDDER` orgs. | Added dedicated `tender_publications` table (`is_published_for_bidding`, `published_at`, `submission_window_start`, `submission_window_end`, `eligible_bidder_org_ids`) with `FORCE ROW LEVEL SECURITY` while keeping `tenders` schema unchanged for Golden Demo compatibility, plus `POST /tenders/{id}/publish`, `GET /submissions/eligible-tenders`, and `get_tender_for_bidder_submission(...)` leaving `get_authorized_tender` intact; split `tenders` RLS (`SELECT` includes `EXISTS (SELECT 1 FROM tender_publications tp WHERE tp.tender_id = tenders.id AND tp.is_published_for_bidding = true)`, writes remain `organization_id = TENANT_ORG_EXPR`). | `0015_phase2_1b2_remediation.py`, `models/submission.py`, `submission_service.py`, `api/v1/submissions.py` |
+| **P1-2** | `bid_submissions_select_policy` trusted denormalized `procuring_organization_id`; `tender_processing_jobs` used `FOR ALL`. | Updated `bid_submissions_select_policy` to verify `EXISTS (SELECT 1 FROM tenders t WHERE t.id = bid_submissions.tender_id AND t.organization_id = TENANT_ORG_EXPR)` and enforced tender org match in `INSERT`/`UPDATE` `WITH CHECK`; split `tender_processing_jobs` into `SELECT` vs `INSERT`/`UPDATE`/`DELETE` policies so procuring orgs cannot write bidder jobs in SQL. | `0015_phase2_1b2_remediation.py` |
+| **P2-1** | `ck_processing_job_document_target` used `OR` instead of XOR; missing composite FK. | Replaced with mutually exclusive XOR check and added `uq_bidder_doc_id_submission` + `fk_processing_jobs_bidder_doc_submission`. | `0015_phase2_1b2_remediation.py`, `models/submission.py` |
+| **P2-2** | Missing self-supersession check and partial unique active-submission index. | Added `ck_bid_submission_no_self_supersede` (`supersedes_submission_id IS NULL OR supersedes_submission_id <> id`) and `uq_bid_submission_active_tender_org` (`WHERE status NOT IN ('WITHDRAWN', 'SUPERSEDED')`). | `0015_phase2_1b2_remediation.py`, `models/submission.py` |
+| **P2-3** | `upload_bidder_document` placed permanent file before `db.commit()` without `IntegrityError` cleanup. | Wrapped `db.commit()` in `try/except IntegrityError` -> rollback + `cleanup_stored_file(dest_path)` + `409 Conflict` (safe per-UUID `dest_path`). | `submission_service.py` |
+| **P2-4** | New document upload left `BidSubmission.status` as `READY_FOR_ASSESSMENT`. | Locked `BidSubmission` (`with_for_update`) in `upload_bidder_document` (transitioning `READY_FOR_ASSESSMENT -> SUBMITTED`) and in `tender_processing_worker.py` finalization. | `submission_service.py`, `tender_processing_worker.py` |
+| **P3-1** | Frontend polling `setInterval` not cleared on unmount. | Tracked intervals in `pollTimersRef` and cleared all active timers on unmount/replacement/terminal status. | `frontend/src/app/tenders/[id]/submissions/page.tsx` |

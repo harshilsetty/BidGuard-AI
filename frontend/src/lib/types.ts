@@ -1065,3 +1065,151 @@ export interface TenderReadinessResponse {
   important_dates: ReadinessImportantDate[];
   checklist: ReadinessChecklistItem[];
 }
+
+// ====================================================
+// Phase 2.1B Bid Submission & Document Intake
+// ====================================================
+
+export type BidSubmissionStatus =
+  | "DRAFT"
+  | "SUBMITTED"
+  | "PROCESSING"
+  | "PROCESSING_FAILED"
+  | "READY_FOR_ASSESSMENT"
+  | "WITHDRAWN"
+  | "SUPERSEDED";
+
+export interface BidderDocumentItem {
+  id: string;
+  bid_submission_id: string;
+  bidder_organization_id: string;
+  original_filename: string;
+  sha256_hash: string;
+  file_size_bytes: number;
+  mime_type: string;
+  document_category: string;
+  processing_status: string;
+  page_count: number;
+  uploaded_by_user_id: string | null;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface BidSubmissionItem {
+  id: string;
+  tender_id: string;
+  bidder_organization_id: string;
+  procuring_organization_id: string;
+  submission_reference: string;
+  submission_version: number;
+  supersedes_submission_id: string | null;
+  status: BidSubmissionStatus | string;
+  created_by_user_id: string | null;
+  submitted_at: string | null;
+  withdrawn_at: string | null;
+  superseded_at: string | null;
+  created_at: string;
+  updated_at: string;
+  document_count: number;
+  documents: BidderDocumentItem[];
+}
+
+export interface BidderDocumentPageItem {
+  id: string;
+  bidder_document_id: string;
+  page_number: number;
+  extracted_text: string;
+  extraction_method: string;
+  extraction_status: string;
+  ocr_confidence: number | null;
+  created_at: string;
+}
+
+export interface BidderDocumentPagesListResponse {
+  bidder_document_id: string;
+  total: number;
+  limit: number;
+  offset: number;
+  items: BidderDocumentPageItem[];
+}
+
+export type EvidenceExtractionStatus =
+  | "EXTRACTED"
+  | "LOW_CONFIDENCE"
+  | "UNVERIFIED_QUOTE"
+  | "FAILED";
+
+export interface BidderExtractedEvidenceItem {
+  id: string;
+  bid_submission_id: string;
+  bidder_document_id: string;
+  bidder_organization_id: string;
+  source_page_number: number;
+  evidence_type: string;
+  claim_summary: string;
+  extracted_value_json: Record<string, any>;
+  source_text: string;
+  source_quote_verified: boolean;
+  source_document_sha256: string;
+  confidence: number;
+  extraction_status: EvidenceExtractionStatus | string;
+  extraction_method: string;
+  model_provider: string | null;
+  model_version: string | null;
+  extraction_version: number;
+  is_superseded: boolean;
+  failure_reason: string | null;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface RequirementEvidenceLinkItem {
+  id: string;
+  bid_submission_id: string;
+  tender_requirement_id: string;
+  bidder_extracted_evidence_id: string | null;
+  bidder_organization_id: string;
+  mapping_method: "SEMANTIC" | "KEYWORD" | "MANUAL" | string;
+  relevance_score: number;
+  mapping_status: "MATCHED" | "POTENTIAL_MATCH" | "UNMATCHED" | "NEEDS_REVIEW" | "CONFLICTING" | string;
+  is_human_confirmed: boolean;
+  matching_rationale: string;
+  source_document_id: string | null;
+  source_page_number: number | null;
+  source_quote: string | null;
+  source_quote_verified: boolean;
+  mapping_version: number;
+  is_superseded: boolean;
+  is_stale: boolean;
+  invalidation_reason: string | null;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface RequirementMappingGroupItem {
+  tender_requirement_id: string;
+  requirement_code: string;
+  primary_category: string;
+  requirement_type: string;
+  normalized_statement: string;
+  expected_document_or_evidence: string | null;
+  overall_mapping_status: string;
+  is_stale: boolean;
+  links: RequirementEvidenceLinkItem[];
+}
+
+export interface SubmissionMappingsOverview {
+  bid_submission_id: string;
+  tender_id: string;
+  total_requirements: number;
+  matched_count: number;
+  potential_match_count: number;
+  unmatched_requirement_count: number;
+  conflicting_count: number;
+  needs_review_count: number;
+  unmatched_evidence_count: number;
+  semantic_fallback_used: boolean;
+  groups: RequirementMappingGroupItem[];
+  unmatched_requirements: RequirementMappingGroupItem[];
+  unmatched_evidences: BidderExtractedEvidenceItem[];
+}

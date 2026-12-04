@@ -17,6 +17,14 @@ from app.models.tender import (
 )
 from app.models.clause import TenderClause
 from app.models.bidder import Bidder, BidDocument
+from app.models.submission import (
+    BidSubmission,
+    BidderDocument,
+    BidderDocumentPage,
+    BidderExtractedEvidence,
+    RequirementEvidenceLink,
+    TenderPublication,
+)
 from app.models.chunk import DocumentChunk
 from app.models.evaluation import ComplianceEvaluation
 from app.models.mock_sources import (

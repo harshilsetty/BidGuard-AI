@@ -19,7 +19,9 @@ class TenderProcessingJobResponse(BaseModel):
     """Sanitized asynchronous document processing job state (no internal paths or worker IDs)."""
     id: UUID
     tender_id: UUID
-    tender_document_id: UUID
+    tender_document_id: Optional[UUID] = None
+    bid_submission_id: Optional[UUID] = None
+    bidder_document_id: Optional[UUID] = None
     job_type: str
     status: str
     current_stage: str
@@ -57,7 +59,9 @@ class TenderDocumentPageResponse(BaseModel):
 class TenderDocumentPagesListResponse(BaseModel):
     """Paginated page extraction results."""
     tender_id: UUID
-    tender_document_id: UUID
+    tender_document_id: Optional[UUID] = None
+    bid_submission_id: Optional[UUID] = None
+    bidder_document_id: Optional[UUID] = None
     total: int
     limit: int
     offset: int

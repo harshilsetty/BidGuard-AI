@@ -14,8 +14,19 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.config import settings
 from app.core.database import AsyncSessionLocal
+from app.models.submission import (
+    BidSubmission,
+    BidderDocument,
+    BidderDocumentPage,
+    BidderExtractedEvidence,
+)
 from app.models.tender import Tender, TenderDocument, TenderDocumentPage, TenderProcessingJob, TenderRequirement
 from app.schemas.bidder import ExtractionMethod
+from app.services.bidder_evidence_extractor import (
+    BidderEvidenceExtractionError,
+    BidderEvidenceExtractor,
+)
+from app.services.bidder_upload_service import resolve_storage_key_to_path
 from app.services.pdf_extractor import extract_pages_from_pdf
 from app.services.requirement_extractor import (
     RequirementExtractionProviderError,
@@ -200,11 +211,18 @@ async def recover_expired_leases(db: AsyncSession) -> int:
             job.error_message = "Worker lease expired and maximum retry attempts were exhausted."
             doc_status = "FAILED"
 
-        await db.execute(
-            update(TenderDocument)
-            .where(TenderDocument.id == job.tender_document_id)
-            .values(processing_status=doc_status)
-        )
+        if job.job_type == "BIDDER_PAGE_EXTRACTION" and job.bidder_document_id:
+            await db.execute(
+                update(BidderDocument)
+                .where(BidderDocument.id == job.bidder_document_id)
+                .values(processing_status=doc_status)
+            )
+        elif job.tender_document_id:
+            await db.execute(
+                update(TenderDocument)
+                .where(TenderDocument.id == job.tender_document_id)
+                .values(processing_status=doc_status)
+            )
         recovered += 1
 
     if recovered:
@@ -241,12 +259,27 @@ async def claim_next_job_fenced(db: AsyncSession, worker_id: str) -> Optional[Tu
         job.current_stage = "VALIDATING_DOCUMENT"
         job.progress_pct = max(job.progress_pct, 5)
 
-        if job.job_type == "PAGE_EXTRACTION":
+        if job.job_type == "PAGE_EXTRACTION" and job.tender_document_id:
             await db.execute(
                 update(TenderDocument)
                 .where(TenderDocument.id == job.tender_document_id)
                 .values(processing_status="PROCESSING")
             )
+        elif job.job_type == "BIDDER_PAGE_EXTRACTION" and job.bidder_document_id:
+            await db.execute(
+                update(BidderDocument)
+                .where(BidderDocument.id == job.bidder_document_id)
+                .values(processing_status="PROCESSING")
+            )
+            if job.bid_submission_id:
+                await db.execute(
+                    update(BidSubmission)
+                    .where(
+                        BidSubmission.id == job.bid_submission_id,
+                        BidSubmission.status.in_(("SUBMITTED", "PROCESSING_FAILED")),
+                    )
+                    .values(status="PROCESSING")
+                )
         await db.commit()
         return job.id, new_gen
 
@@ -286,16 +319,28 @@ async def claim_next_job_fenced(db: AsyncSession, worker_id: str) -> Optional[Tu
         await db.rollback()
         return None
 
-    doc_id = (
+    job_row = (
         await db.execute(
-            select(TenderProcessingJob.tender_document_id).where(TenderProcessingJob.id == cand_id)
+            select(
+                TenderProcessingJob.tender_document_id,
+                TenderProcessingJob.bidder_document_id,
+                TenderProcessingJob.job_type,
+            ).where(TenderProcessingJob.id == cand_id)
         )
-    ).scalar_one()
-    await db.execute(
-        update(TenderDocument)
-        .where(TenderDocument.id == doc_id)
-        .values(processing_status="PROCESSING")
-    )
+    ).one()
+    t_doc_id, b_doc_id, j_type = job_row[0], job_row[1], job_row[2]
+    if j_type == "BIDDER_PAGE_EXTRACTION" and b_doc_id:
+        await db.execute(
+            update(BidderDocument)
+            .where(BidderDocument.id == b_doc_id)
+            .values(processing_status="PROCESSING")
+        )
+    elif t_doc_id:
+        await db.execute(
+            update(TenderDocument)
+            .where(TenderDocument.id == t_doc_id)
+            .values(processing_status="PROCESSING")
+        )
     await db.commit()
     return cand_id, new_gen
 
@@ -392,6 +437,46 @@ async def _persist_pages_idempotently(
             )
 
 
+async def _persist_bidder_pages_idempotently(
+    db: AsyncSession,
+    bidder_document_id: UUID,
+    pages_data: List[Dict[str, Any]],
+) -> None:
+    """Idempotently upsert extracted page text and metadata for a BidderDocument."""
+    for p in pages_data:
+        page_num = int(p["page_number"])
+        method = str(p["extraction_method"])
+        ext_status = _derive_page_extraction_status(method)
+
+        existing = (
+            await db.execute(
+                select(BidderDocumentPage).where(
+                    BidderDocumentPage.bidder_document_id == bidder_document_id,
+                    BidderDocumentPage.page_number == page_num,
+                )
+            )
+        ).scalar_one_or_none()
+
+        if existing:
+            existing.extracted_text = p.get("text") or ""
+            existing.extraction_method = method
+            existing.ocr_confidence = p.get("ocr_confidence")
+            existing.extraction_status = ext_status
+            existing.metadata_json = {"word_count": int(p.get("word_count") or 0)}
+        else:
+            db.add(
+                BidderDocumentPage(
+                    bidder_document_id=bidder_document_id,
+                    page_number=page_num,
+                    extracted_text=p.get("text") or "",
+                    extraction_method=method,
+                    ocr_confidence=p.get("ocr_confidence"),
+                    extraction_status=ext_status,
+                    metadata_json={"word_count": int(p.get("word_count") or 0)},
+                )
+            )
+
+
 async def execute_claimed_job(
     job_id: UUID,
     worker_id: str,
@@ -428,32 +513,66 @@ async def execute_claimed_job(
                 return "OWNERSHIP_LOST"
 
             expected_gen = int(job.ownership_generation)
-
-            doc = (
-                await db.execute(
-                    select(TenderDocument).where(TenderDocument.id == job.tender_document_id)
-                )
-            ).scalar_one_or_none()
-            tender = (
-                await db.execute(select(Tender).where(Tender.id == job.tender_id))
-            ).scalar_one_or_none()
-
-            if not doc or not tender:
-                raise JobProcessingError(
-                    "DOCUMENT_NOT_FOUND",
-                    "Associated tender document record no longer exists.",
-                    retryable=False,
-                )
-
-            org_id = tender.organization_id
-            doc_id = doc.id
             job_type = job.job_type
             job_tender_id = job.tender_id
+            job_submission_id = job.bid_submission_id
             job_extraction_version = int(job.extraction_version or 1)
-            doc_status_now = doc.processing_status
-            storage_path_str = doc.storage_path
-            expected_size = int(doc.file_size_bytes)
-            expected_sha256 = doc.sha256_hash
+
+            bdoc_category = "OTHER"
+            if job_type in ("BIDDER_PAGE_EXTRACTION", "BIDDER_EVIDENCE_EXTRACTION", "BIDDER_EVIDENCE_MAPPING"):
+                bdoc = (
+                    await db.execute(
+                        select(BidderDocument).where(BidderDocument.id == job.bidder_document_id)
+                    )
+                ).scalar_one_or_none()
+                submission = (
+                    await db.execute(
+                        select(BidSubmission).where(BidSubmission.id == job.bid_submission_id)
+                    )
+                ).scalar_one_or_none()
+                if not bdoc or not submission:
+                    raise JobProcessingError(
+                        "DOCUMENT_NOT_FOUND",
+                        "Associated bidder document or submission record no longer exists.",
+                        retryable=False,
+                    )
+                org_id = submission.bidder_organization_id
+                doc_id = bdoc.id
+                doc_status_now = bdoc.processing_status
+                bdoc_category = bdoc.document_category or "OTHER"
+                try:
+                    storage_path_str = str(resolve_storage_key_to_path(bdoc.storage_key))
+                except ValueError:
+                    raise JobProcessingError(
+                        "STORAGE_PATH_INVALID",
+                        "Stored document key escaped configured upload root.",
+                        retryable=False,
+                    )
+                expected_size = int(bdoc.file_size_bytes)
+                expected_sha256 = bdoc.sha256_hash
+            else:
+                doc = (
+                    await db.execute(
+                        select(TenderDocument).where(TenderDocument.id == job.tender_document_id)
+                    )
+                ).scalar_one_or_none()
+                tender = (
+                    await db.execute(select(Tender).where(Tender.id == job.tender_id))
+                ).scalar_one_or_none()
+
+                if not doc or not tender:
+                    raise JobProcessingError(
+                        "DOCUMENT_NOT_FOUND",
+                        "Associated tender document record no longer exists.",
+                        retryable=False,
+                    )
+
+                org_id = tender.organization_id
+                doc_id = doc.id
+                doc_status_now = doc.processing_status
+                storage_path_str = doc.storage_path
+                expected_size = int(doc.file_size_bytes)
+                expected_sha256 = doc.sha256_hash
 
         hb_task = asyncio.create_task(
             _heartbeat_loop(job_id, worker_id, expected_gen, stop_heartbeat, ownership_lost_event)
@@ -627,6 +746,172 @@ async def execute_claimed_job(
 
             return "SUCCEEDED"
 
+        if job_type == "BIDDER_EVIDENCE_EXTRACTION":
+            if doc_status_now != "READY":
+                raise JobProcessingError(
+                    "PAGE_EXTRACTION_INCOMPLETE",
+                    "Document page extraction must complete before bidder evidence extraction.",
+                    retryable=False,
+                )
+
+            def _verify_bidder_doc_hash_sync(path_str: str, recorded_sha: str) -> str:
+                p = Path(path_str)
+                if p.exists() and p.is_file():
+                    h = hashlib.sha256()
+                    with open(p, "rb") as f:
+                        for chunk in iter(lambda: f.read(65536), b""):
+                            h.update(chunk)
+                    actual = h.hexdigest()
+                    if actual != recorded_sha:
+                        raise JobProcessingError(
+                            "SOURCE_CHANGED_DURING_EXTRACTION",
+                            "Stored bidder document SHA-256 does not match database record; aborting stale extraction.",
+                            retryable=False,
+                        )
+                    return actual
+                return recorded_sha
+
+            extraction_sha256 = await asyncio.to_thread(
+                _verify_bidder_doc_hash_sync, storage_path_str, expected_sha256
+            )
+
+            async with AsyncSessionLocal() as db:
+                await set_worker_rls_context(db, organization_id=org_id, is_super_admin=org_id is None)
+                page_rows = (
+                    await db.execute(
+                        select(BidderDocumentPage)
+                        .where(BidderDocumentPage.bidder_document_id == doc_id)
+                        .order_by(BidderDocumentPage.page_number.asc())
+                    )
+                ).scalars().all()
+                pages_payload = [
+                    {"page_number": p.page_number, "extracted_text": p.extracted_text}
+                    for p in page_rows
+                ]
+                res = await db.execute(
+                    update(TenderProcessingJob)
+                    .where(
+                        TenderProcessingJob.id == job_id,
+                        TenderProcessingJob.status == "RUNNING",
+                        TenderProcessingJob.worker_id == worker_id,
+                        TenderProcessingJob.ownership_generation == expected_gen,
+                    )
+                    .values(current_stage="EXTRACTING_EVIDENCE", progress_pct=30)
+                )
+                if res.rowcount == 0:
+                    await db.rollback()
+                    return "OWNERSHIP_LOST"
+                await db.commit()
+
+            extractor = BidderEvidenceExtractor()
+            try:
+                extracted_items = await extractor.extract_from_pages(
+                    pages_payload,
+                    document_category=bdoc_category,
+                    document_sha256=extraction_sha256,
+                )
+            except BidderEvidenceExtractionError as exc:
+                raise JobProcessingError(exc.code, exc.message, retryable=exc.retryable) from exc
+
+            if ownership_lost_event.is_set():
+                return "OWNERSHIP_LOST"
+
+            async with AsyncSessionLocal() as db:
+                await set_worker_rls_context(db, organization_id=org_id, is_super_admin=org_id is None)
+                now_ts = datetime.now(timezone.utc)
+                res = await db.execute(
+                    update(TenderProcessingJob)
+                    .where(
+                        TenderProcessingJob.id == job_id,
+                        TenderProcessingJob.status == "RUNNING",
+                        TenderProcessingJob.worker_id == worker_id,
+                        TenderProcessingJob.ownership_generation == expected_gen,
+                    )
+                    .values(
+                        status="SUCCEEDED",
+                        progress_pct=100,
+                        current_stage="COMPLETED",
+                        extracted_count=len(extracted_items),
+                        completed_at=now_ts,
+                    )
+                )
+                if res.rowcount == 0:
+                    await db.rollback()
+                    return "OWNERSHIP_LOST"
+
+                await db.execute(
+                    update(BidderExtractedEvidence)
+                    .where(
+                        BidderExtractedEvidence.bidder_document_id == doc_id,
+                        BidderExtractedEvidence.extraction_version == job_extraction_version,
+                        BidderExtractedEvidence.is_superseded.is_(False),
+                    )
+                    .values(is_superseded=True)
+                )
+                for ev in extracted_items:
+                    db.add(
+                        BidderExtractedEvidence(
+                            bid_submission_id=job_submission_id,
+                            bidder_document_id=doc_id,
+                            bidder_organization_id=org_id,
+                            extraction_version=job_extraction_version,
+                            **ev,
+                        )
+                    )
+                await db.commit()
+
+            return "SUCCEEDED"
+
+        if job_type == "BIDDER_EVIDENCE_MAPPING":
+            from app.services.submission_service import persist_submission_mappings
+
+            async with AsyncSessionLocal() as db:
+                await set_worker_rls_context(db, organization_id=org_id, is_super_admin=org_id is None)
+                res = await db.execute(
+                    update(TenderProcessingJob)
+                    .where(
+                        TenderProcessingJob.id == job_id,
+                        TenderProcessingJob.status == "RUNNING",
+                        TenderProcessingJob.worker_id == worker_id,
+                        TenderProcessingJob.ownership_generation == expected_gen,
+                    )
+                    .values(current_stage="MAPPING_EVIDENCE", progress_pct=40)
+                )
+                if res.rowcount == 0:
+                    await db.rollback()
+                    return "OWNERSHIP_LOST"
+                await db.commit()
+
+            if ownership_lost_event.is_set():
+                return "OWNERSHIP_LOST"
+
+            async with AsyncSessionLocal() as db:
+                await set_worker_rls_context(db, organization_id=org_id, is_super_admin=org_id is None)
+                created_links, _fallback = await persist_submission_mappings(job_submission_id, db)
+                now_ts = datetime.now(timezone.utc)
+                res = await db.execute(
+                    update(TenderProcessingJob)
+                    .where(
+                        TenderProcessingJob.id == job_id,
+                        TenderProcessingJob.status == "RUNNING",
+                        TenderProcessingJob.worker_id == worker_id,
+                        TenderProcessingJob.ownership_generation == expected_gen,
+                    )
+                    .values(
+                        status="SUCCEEDED",
+                        progress_pct=100,
+                        current_stage="COMPLETED",
+                        extracted_count=len(created_links),
+                        completed_at=now_ts,
+                    )
+                )
+                if res.rowcount == 0:
+                    await db.rollback()
+                    return "OWNERSHIP_LOST"
+                await db.commit()
+
+            return "SUCCEEDED"
+
         # 2. Verify stored file & page cap outside any DB transaction
         resolved_path, total_pages = await asyncio.to_thread(
             _verify_file_and_page_count_sync,
@@ -697,7 +982,10 @@ async def execute_claimed_job(
                     f"worker_id={worker_id} generation={expected_gen}"
                 )
                 return "OWNERSHIP_LOST"
-            await _persist_pages_idempotently(db, doc_id, pages_data)
+            if job_type == "BIDDER_PAGE_EXTRACTION":
+                await _persist_bidder_pages_idempotently(db, doc_id, pages_data)
+            else:
+                await _persist_pages_idempotently(db, doc_id, pages_data)
             await db.commit()
 
         # 6. Finalize job + document status atomically ONLY if ownership still matches
@@ -730,11 +1018,40 @@ async def execute_claimed_job(
                 )
                 return "OWNERSHIP_LOST"
 
-            await db.execute(
-                update(TenderDocument)
-                .where(TenderDocument.id == doc_id)
-                .values(total_pages=total_pages, processing_status="READY")
-            )
+            if job_type == "BIDDER_PAGE_EXTRACTION":
+                await db.execute(
+                    update(BidderDocument)
+                    .where(BidderDocument.id == doc_id)
+                    .values(page_count=total_pages, processing_status="READY")
+                )
+                if job_submission_id:
+                    is_pg_sub = bool(db.bind and db.bind.dialect.name == "postgresql")
+                    sub_stmt = select(BidSubmission).where(BidSubmission.id == job_submission_id)
+                    if is_pg_sub:
+                        sub_stmt = sub_stmt.with_for_update()
+                    sub_row = (await db.execute(sub_stmt)).scalar_one_or_none()
+                    pending_count = len(
+                        (
+                            await db.execute(
+                                select(BidderDocument.id).where(
+                                    BidderDocument.bid_submission_id == job_submission_id,
+                                    BidderDocument.processing_status != "READY",
+                                )
+                            )
+                        ).scalars().all()
+                    )
+                    if (
+                        sub_row
+                        and pending_count == 0
+                        and sub_row.status in ("SUBMITTED", "PROCESSING", "PROCESSING_FAILED")
+                    ):
+                        sub_row.status = "READY_FOR_ASSESSMENT"
+            else:
+                await db.execute(
+                    update(TenderDocument)
+                    .where(TenderDocument.id == doc_id)
+                    .values(total_pages=total_pages, processing_status="READY")
+                )
             await db.commit()
 
         return "SUCCEEDED"
@@ -765,6 +1082,13 @@ async def execute_claimed_job(
                         await db.execute(
                             update(TenderDocument)
                             .where(TenderDocument.id == doc_id)
+                            .values(processing_status="QUEUED")
+                        )
+                        await db.commit()
+                    elif res.rowcount == 1 and doc_id and job_type == "BIDDER_PAGE_EXTRACTION":
+                        await db.execute(
+                            update(BidderDocument)
+                            .where(BidderDocument.id == doc_id)
                             .values(processing_status="QUEUED")
                         )
                         await db.commit()
@@ -868,13 +1192,30 @@ async def _handle_job_failure(
             result_status = "FAILED"
 
         target_doc_id = doc_id or job.tender_document_id
-        # Preserve any previously persisted TenderDocumentPage rows!
-        if job.job_type == "PAGE_EXTRACTION":
+        # Preserve any previously persisted page rows!
+        if job.job_type == "PAGE_EXTRACTION" and target_doc_id:
             await db.execute(
                 update(TenderDocument)
                 .where(TenderDocument.id == target_doc_id)
                 .values(processing_status=next_doc_status)
             )
+        elif job.job_type == "BIDDER_PAGE_EXTRACTION":
+            target_bdoc_id = doc_id or job.bidder_document_id
+            if target_bdoc_id:
+                await db.execute(
+                    update(BidderDocument)
+                    .where(BidderDocument.id == target_bdoc_id)
+                    .values(processing_status=next_doc_status)
+                )
+            if next_doc_status == "FAILED" and job.bid_submission_id:
+                await db.execute(
+                    update(BidSubmission)
+                    .where(
+                        BidSubmission.id == job.bid_submission_id,
+                        BidSubmission.status.in_(("SUBMITTED", "PROCESSING")),
+                    )
+                    .values(status="PROCESSING_FAILED")
+                )
         await db.commit()
         return result_status
 

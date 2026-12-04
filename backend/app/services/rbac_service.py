@@ -33,6 +33,11 @@ SYSTEM_PERMISSIONS = {
     "evaluation:override": "Apply officer compliance overrides and justification notes.",
     "audit:read": "Inspect security audit logs and recommendation history.",
     "audit:export": "Export signed compliance reports and immutable audit trails.",
+    "bid_submission:create": "Create and version bid submissions for eligible tenders.",
+    "bid_submission:read": "View accessible bid submissions and lifecycle statuses.",
+    "bid_submission:withdraw": "Withdraw an active bid submission owned by the organization.",
+    "bidder_document:upload": "Upload supporting PDF documents to an owned bid submission.",
+    "bidder_document:read": "View bidder document metadata and extracted page text.",
 }
 
 ROLE_PERMISSIONS_MAP: Dict[str, List[str]] = {
@@ -42,18 +47,24 @@ ROLE_PERMISSIONS_MAP: Dict[str, List[str]] = {
         "tender:create", "tender:read", "tender:update", "document:upload",
         "document:download", "evaluation:run", "evaluation:read", "evaluation:override",
         "audit:read", "audit:export",
+        "bid_submission:create", "bid_submission:read", "bid_submission:withdraw",
+        "bidder_document:upload", "bidder_document:read",
     ],
     "PROCUREMENT_OFFICER": [
         "organization:read", "tender:create", "tender:read", "tender:update",
         "document:upload", "document:download", "evaluation:run", "evaluation:read",
         "evaluation:override", "audit:read",
+        "bid_submission:read", "bidder_document:read",
     ],
     "AUDITOR": [
         "organization:read", "tender:read", "document:download",
         "evaluation:read", "audit:read", "audit:export",
+        "bid_submission:read", "bidder_document:read",
     ],
     "BIDDER": [
         "tender:read", "evaluation:read",
+        "bid_submission:create", "bid_submission:read", "bid_submission:withdraw",
+        "bidder_document:upload", "bidder_document:read",
     ],
 }
 
