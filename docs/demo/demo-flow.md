@@ -1,6 +1,6 @@
-# SIH 2026 Jury Demonstration Flow — BidGuard (SIH26100)
+# Golden Demo Walkthrough Flow — BidGuard AI
 
-**Target Audience**: SIH Evaluators, Ministry of Commerce & Industry / GeM Jury, Procurement Officers  
+**Target Audience**: Ministry of Commerce & Industry / GeM Jury, Procurement Officers  
 **Scenario**: Evaluation of Bids for GeM Tender `GEM/2026/B/891241` (Procurement of Enterprise Cloud & Compute Infrastructure)
 
 ---

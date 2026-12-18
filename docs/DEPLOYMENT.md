@@ -1,7 +1,7 @@
-# SIH26100: AI-Powered Integrated Bid Compliance Verification Platform
+# BidGuard AI: AI-Powered Integrated Bid Compliance Verification Platform
 # Production & Demo Deployment Guide
 
-This document outlines the architecture, deployment procedures, operational runbooks, backup/restore workflows, and security considerations for deploying the **SIH26100 GeM Bid Compliance Verification Platform** in production and demonstration environments.
+This document outlines the architecture, deployment procedures, operational runbooks, backup/restore workflows, and security considerations for deploying the **GeM Bid Compliance Verification Platform** in production and demonstration environments.
 
 ---
 

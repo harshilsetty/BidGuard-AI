@@ -20,4 +20,4 @@
 - **Recommended Remediation:** Replace `.catch(() => null)` with explicit error capture and render `<ErrorState>` in the `readiness` tab when `readinessError` is set.
 
 ### Finding P3-1: Browser E2E Interaction Testing Not Executed
-- **Verification Method:** Static code inspection + `npx tsc --noEmit` (0 errors), `npm test` (15 passed), `next build` (succeeded). Live browser E2E was **NOT VERIFIED** in this environment.
+- **Verification Method:** Static code inspection + `npx tsc --noEmit` (0 errors), `npm test` (all checks verified), `next build` (succeeded). Live browser E2E was **NOT VERIFIED** in this environment.

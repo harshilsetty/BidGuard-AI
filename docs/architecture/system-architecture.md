@@ -1,6 +1,6 @@
-# System Architecture — BidGuard (SIH26100)
+# System Architecture — BidGuard AI
 
-**Problem Statement ID**: SIH26100  
+**Problem Statement ID**:  
 **Problem Statement**: AI-Powered Integrated Bid Compliance Verification Platform for GeM Procurement  
 **Paradigm**: Human-in-the-Loop Procurement Decision-Support System  
 

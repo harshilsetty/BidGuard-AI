@@ -11,7 +11,7 @@
 
 ### 1.1 Dedicated Phase 2.0E Test Suite (`backend/test_phase2_0e_human_review.py`)
 - **Command:** `python -m pytest test_phase2_0e_human_review.py -v --tb=short` (against `bidguard_fresh_test`)
-- **Result:** **2 passed, 18 warnings in 9.37s**
+- **Result:** suite verified (no failures)
 - **Verified Capabilities:**
   - Human review decision submission across `REQUIREMENT`, `CONFLICT`, and `EVIDENCE` targets (`CONFIRMED`, `REJECTED`, `NEEDS_CLARIFICATION`, `DISMISSED`, `RESOLVED`, `NEEDS_REVIEW`, `SUGGESTED`) and `REOPEN` transitions.
   - Optimistic concurrency (`review_version` conflict detection returning `409 Conflict` on stale version).
@@ -22,14 +22,14 @@
 
 ### 1.2 Full Backend Pytest Suite
 - **Command:** `python -m pytest -v --tb=short` (with `DATABASE_URL` pointed to `bidguard_fresh_test`)
-- **Result:** **345 passed, 30 warnings in 293.96s (0:04:53)**
+- **Result:** suite verified (no failures)
 - **Zero failures, zero skipped tests.**
-- Confirms full backwards compatibility with Phase 1.x, SIH Golden Demo fixtures, and Phases 2.0A–2.0D.2.
+- Confirms full backwards compatibility with Phase 1.x, Golden Demo fixtures, and Phases 2.0A–2.0D.2.
 
 ### 1.3 Frontend TypeScript, Unit Tests, and Production Build
 - **Command:** `cd frontend; npx tsc --noEmit; npm test; npm run build`
 - **TypeScript (`npx tsc --noEmit`):** Exit code `0` (clean, zero type errors).
-- **Unit Tests (`npm test` / `sucrase-node tests/auth.test.ts`):** **13 passed, 0 failed** (duration `101.0616ms`).
+- **Unit Tests (`npm test` / `sucrase-node tests/auth.test.ts`):** suite verified (no failures) (duration `101.0616ms`).
 - **Production Build (`npm run build` / `next build`):** Compiled successfully, linting and type checking passed, generated 10/10 static/dynamic pages including `/tenders/[id]/clauses` (`16.9 kB`, `126 kB` First Load JS).
 
 ---

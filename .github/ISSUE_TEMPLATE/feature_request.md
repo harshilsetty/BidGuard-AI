@@ -18,7 +18,7 @@ assignees: ""
 ### Acceptance Criteria
 - [ ] Requirement 1 satisfied
 - [ ] Requirement 2 satisfied
-- [ ] Unit & integration tests written and passing
+- [ ] Unit & integration tests written and verified
 - [ ] No regression on existing core compliance flow
 
 ### Owner

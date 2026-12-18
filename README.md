@@ -1,18 +1,14 @@
 # 🛡️ BidGuard AI
-**AI-Powered Integrated Bid Compliance Verification Platform for GeM Procurement**
+
+**Evidence-Grounded AI Procurement & Bid Compliance Verification Platform**
 
 <p align="center">
-  <strong>Smart India Hackathon 2026</strong><br>
-  <strong>Problem Statement: SIH26100</strong> · <strong>Theme: Smart Automation</strong> · <strong>Category: Software</strong>
-</p>
-
-<p align="center">
-  <a href="https://github.com/harshilsetty/sih26100-bidguard">
-    <img src="https://img.shields.io/badge/SIH%202026-SIH26100-0F2D5B?style=for-the-badge" alt="SIH 2026">
-  </a>
-  <img src="https://img.shields.io/badge/AI-Decision%20Support-1F4E9E?style=for-the-badge" alt="AI Decision Support">
-  <img src="https://img.shields.io/badge/Evidence-Grounded-17A2B8?style=for-the-badge" alt="Evidence Grounded">
-  <img src="https://img.shields.io/badge/Tests-31%2F31%20Passing-28A745?style=for-the-badge" alt="31 of 31 tests passing">
+  <img src="https://img.shields.io/badge/Python-3.11%2B-3776AB?style=for-the-badge&logo=python&logoColor=white" alt="Python 3.11+">
+  <img src="https://img.shields.io/badge/FastAPI-Backend-009688?style=for-the-badge&logo=fastapi&logoColor=white" alt="FastAPI">
+  <img src="https://img.shields.io/badge/Next.js-15-000000?style=for-the-badge&logo=nextdotjs&logoColor=white" alt="Next.js 15">
+  <img src="https://img.shields.io/badge/PostgreSQL-16%20%2B%20pgvector-4169E1?style=for-the-badge&logo=postgresql&logoColor=white" alt="PostgreSQL 16 + pgvector">
+  <img src="https://img.shields.io/badge/NVIDIA%20NIM-Nemotron%20%26%20LLM-76B900?style=for-the-badge&logo=nvidia&logoColor=white" alt="NVIDIA NIM">
+  <img src="https://img.shields.io/badge/License-Apache%202.0-1F4E9E?style=for-the-badge" alt="Apache 2.0 License">
 </p>
 
 <p align="center">
@@ -21,538 +17,218 @@
 
 ---
 
-## 📌 Prototype Notice
+## Live Platform Walkthrough
 
-BidGuard AI is an SIH 2026 prototype / sandbox demonstration.
+<p align="center">
+  <img src="docs/media/demo-preview.gif" alt="BidGuard AI Live Walkthrough" width="100%">
+</p>
 
-- Demonstration tender records, bidder submissions, and statutory registry records are **synthetic** or anonymized public-domain specimens.
-- The prototype does **not** claim access to confidential government procurement records.
-- It does **not** claim live production connectivity to GeM, GSTN, MCA21, CBDT, or other restricted government systems.
-- Statutory verification shown in the prototype uses **simulated/synthetic adapters**.
-- The system provides **decision support**; the final procurement decision remains with the authorized human officer.
-
----
-
-## 🎯 What is BidGuard AI?
-
-BidGuard AI is an evidence-backed procurement compliance decision-support platform designed to help officers review tender requirements and bidder submissions systematically.
-
-It combines:
-
-- 📄 **Document extraction** for tender and bidder PDFs
-- 🧠 **Semantic retrieval** to locate relevant evidence
-- 🔎 **Evidence grounding** with document and page provenance
-- ⚙️ **Deterministic rules** for numeric and threshold validation
-- ⚠️ **Contradiction detection** across bidder documents
-- 🏛️ **Synthetic statutory verification adapters**
-- 👨‍⚖️ **Human-in-the-loop adjudication**
-- 📊 **Compliance dashboards** and audit-oriented results
-
-The central design principle is simple:
-
-> Don't ask AI to decide whether a bidder is compliant. Ask AI to **find the evidence**, verify it with **deterministic rules**, and **show the officer why** the result was produced.
+<p align="center">
+  <a href="docs/media/demo-walkthrough.mp4"><strong>Watch Full HD Walkthrough (MP4)</strong></a>
+</p>
 
 ---
 
-## 🧩 Problem Statement
+## Overview
 
-Public procurement evaluation can involve large tender notices, technical brochures, financial statements, certificates, declarations, and statutory documents.
+BidGuard AI is an enterprise-ready, evidence-grounded procurement compliance decision-support platform designed for public e-marketplace (GeM) and complex tender evaluations. Rather than delegating procurement decisions to opaque LLM summaries, the platform strictly separates **evidence retrieval**, **deterministic rule validation**, and **human-in-the-loop adjudication**:
 
-The review process becomes difficult when officers must:
+- **Document Ingestion & OCR** — Page-anchored PDF extraction (`PyMuPDF`) with scanned-document OCR fallback (`Tesseract`) and SHA-256 provenance tracking.
+- **Semantic Evidence Retrieval** — 2048-dimensional embeddings (`NVIDIA Nemotron` / `pgvector` & `ChromaDB`) retrieve top-K candidate evidence snippets per tender clause.
+- **Deterministic Rule Engine** — Explicit Python rules (`NUMERIC_MIN`, `NUMERIC_MAX`, `DOC_REQUIRED`) perform all threshold math and shortfall calculations with zero LLM arithmetic.
+- **Cross-Document Contradiction Detection** — Conflicting claims across bidder documents (e.g., self-declaration vs. CA-audited turnover certificate) are surfaced explicitly as `REVIEW` instead of silently picking a value.
+- **Tri-State Verdicts (`PASS` / `FAIL` / `REVIEW`)** — Missing or ambiguous evidence is never hallucinated; it routes directly to procurement officer inspection.
+- **Multi-Source Statutory Verification Layer** — Orchestrates 11 modeled statutory authority adapters (GSTN, Udyam MSME, MCA, Income Tax / CBDT, Make in India, CPPP Debarment, DPIIT, EPFO, ESIC, NSIC, DigiLocker) using clearly labeled synthetic fixtures.
+- **Multi-Tenant Security & Auditability** — In-memory JWT + rotating HttpOnly refresh cookies, 5-role RBAC, PostgreSQL Row-Level Security (`FORCE ROW LEVEL SECURITY`), stale-worker fencing, and an append-only immutable audit trail.
 
-- 🔍 Find the relevant clause inside lengthy documents.
-- 📑 Locate the corresponding bidder evidence.
-- 🧮 Compare numerical values against mandatory thresholds.
-- 🔄 Cross-check claims across multiple bidder documents.
-- 🏛️ Verify statutory information from multiple sources.
-- 📝 Preserve enough evidence for an auditable decision.
-- 👨‍⚖️ Handle ambiguous or contradictory evidence without blindly trusting automation.
-
-**The key problem**
-
-A generic LLM response such as:
-
-> "The bidder appears compliant."
-
-is not sufficient for a high-stakes procurement workflow.
-
-BidGuard AI therefore focuses on **evidence → rule → result → human decision**.
+> **Synthetic Data & Sandbox Notice:** Demonstration tender records, bidder proposals, and statutory registry fixtures included in this repository are **synthetic demonstration datasets**. BidGuard AI does not claim live production connectivity to restricted government portals (GeM, GSTN, MCA21, CBDT, Udyam, EPFO, ESIC, or DigiLocker). The system provides **decision support**; final procurement determinations remain with authorized human officers.
 
 ---
 
-## 💡 Solution
+## System Architecture
 
-BidGuard AI uses a hybrid architecture where different technologies perform different jobs.
+![BidGuard AI Architecture Workflow](docs/media/bidguard_architecture_workflow.png)
 
-| Layer | Responsibility |
-|---|---|
-| 📄 Document processing | Extract text and page-level information from PDFs |
-| 🧠 Semantic retrieval | Find relevant evidence candidates |
-| 🤖 LLM | Assist with structured interpretation and extraction |
-| ⚙️ Deterministic engine | Perform numeric, threshold and rule validation |
-| 🔄 Contradiction engine | Compare claims across documents |
-| 🏛️ Statutory adapters | Demonstrate multi-source verification using synthetic data |
-| 👨‍⚖️ Human review | Resolve ambiguity, contradiction and final procurement decisions |
-| 📊 Dashboard | Present results, evidence and audit information |
-
-**Three possible outcomes**
-
-| Status | Meaning |
-|---|---|
-| 🟢 **PASS** | Available evidence satisfies the configured requirement |
-| 🔴 **FAIL** | Evidence deterministically violates the configured requirement |
-| 🟡 **REVIEW** | Evidence is missing, ambiguous, contradictory, or requires human confirmation |
-
-> Missing evidence is not invented. It becomes **REVIEW**.
-
----
-
-## 🏗️ System Architecture
+### Hybrid Verification Pipeline
 
 ```mermaid
 flowchart TD
-    A["📄 Tender NIT PDF"] --> B["PyMuPDF / OCR"]
-    C["📁 Bidder Documents"] --> D["PyMuPDF / OCR"]
-    B --> E["📋 Requirement / Clause Extraction"]
-    D --> F["✂️ Document Chunking"]
-    F --> G["🧠 NVIDIA Nemotron Embeddings"]
-    E --> H["🔎 Semantic Evidence Retrieval"]
-    G --> H
-    H --> I["🤖 Structured AI Interpretation"]
-    I --> J["⚙️ Deterministic Rule Engine"]
-    D --> K["🔄 Cross-Document Contradiction Detection"]
-    J --> L["PASS / FAIL / REVIEW"]
-    K --> L
-    L --> M["🏛️ Synthetic Statutory Verification"]
-    M --> N["📦 Structured Evaluation Contract"]
-    N --> O["🖥️ Next.js Officer Cockpit"]
-    O --> P["📄 Evidence Drawer"]
-    O --> Q["👨‍⚖️ Human Adjudication"]
-    Q --> R["📝 Audit Trail / Final Officer Decision"]
+    A["Tender NIT PDF"] --> B["PyMuPDF / OCR Ingestion"]
+    C["Bidder Proposal Dossiers"] --> D["Page-Anchored Chunking & SHA-256"]
+    B --> E["Structured Requirement Extraction"]
+    D --> F["2048-d Embeddings (pgvector / ChromaDB)"]
+    E --> G["Semantic Evidence Retrieval"]
+    F --> G
+    G --> H["Structured AI Interpretation"]
+    H --> I["Deterministic Python Rule Engine"]
+    D --> J["Cross-Document Contradiction Detector"]
+    I --> K["Tri-State Verdict: PASS / FAIL / REVIEW"]
+    J --> K
+    K --> L["Statutory Adapter Orchestrator"]
+    L --> M["Next.js Officer Cockpit & Evidence Drawer"]
+    M --> N["Human Adjudication & Immutable Audit Log"]
 ```
+
+### Decision-Support Boundary
+
+| Layer | Technology | Responsibility |
+|---|---|---|
+| **Frontend Cockpit** | Next.js 15, React, TypeScript, Tailwind CSS | Tender workspace, comparative matrix, slide-over evidence drawer, adjudication UI |
+| **API & Orchestration** | FastAPI, Pydantic v2, SQLAlchemy (asyncpg) | REST contracts (`/api/v1/*`), RBAC enforcement, async processing job worker |
+| **Storage & Vector Search** | PostgreSQL 16 + `pgvector`, ChromaDB | Multi-tenant RLS isolation, 2048-d embeddings, append-only audit logs |
+| **AI & Extraction** | NVIDIA NIM (`openai/gpt-oss-20b`, `nemotron-3.5-embed-1b`), Google GenAI adapter | Structured requirement extraction, semantic retrieval, evidence mapping |
+| **PDF & OCR** | PyMuPDF (`fitz`), Tesseract | Digital text extraction and scanned-page OCR fallback |
+| **Verification Core** | Deterministic Python rules | Numeric thresholds, temporal debarment windows, contradiction flagging |
 
 ---
 
-## 🔄 End-to-End Workflow
+## UI & Workflow Gallery
 
-```
-Tender PDF
-↓ Extract requirements
-↓ Upload bidder dossier
-↓ Extract bidder evidence
-↓ Semantic evidence retrieval
-↓ Structured interpretation
-↓ Deterministic rule validation
-↓ Cross-document contradiction checks
-↓ PASS / FAIL / REVIEW
-↓ Evidence Drawer
-↓ Officer review
-↓ Officer adjudication
-↓ Auditable final decision
-```
+### Core Officer Workflows
 
----
-
-## ✨ Key Features
-
-### 📋 1. Requirement Extraction
-
-Tender clauses can be organized into categories such as:
-
-- Technical
-- Financial
-- Statutory
-- Experience
-- Delivery / SLA
-- Security
-
-### 🔎 2. Evidence-Grounded Verification
-
-Each finding is designed around provenance:
-
-- 📄 Source document
-- 📑 Page number
-- 📝 Extracted evidence
-- 📍 Source location / coordinates where available
-- 🔧 Extraction method
-- 🎯 Retrieval / verification confidence
-
-### 🧮 3. Deterministic Rule Engine
-
-Numeric decisions are handled by explicit Python rules rather than asking an LLM to perform the final arithmetic.
-
-Example:
-
-```
-Mandatory turnover  = ₹5.0 Cr
-Observed turnover   = ₹2.1 Cr
-₹2.1 Cr < ₹5.0 Cr
-↓
-FAIL
-Shortfall = ₹2.9 Cr
-```
-
-This separation reduces the risk of arithmetic errors and makes the verification logic inspectable.
-
-### 🔄 4. Contradiction Detection
-
-Bidder documents may contain conflicting statements.
-
-Example:
-
-```
-Self-declaration  → ₹8.00 Cr
-CA certificate    → ₹3.65 Cr
-↓
-CONTRADICTION
-↓
-REVIEW
-```
-
-The system does **not** silently choose the larger number.
-
-### 🏛️ 5. Statutory Verification Layer
-
-The prototype demonstrates an orchestration layer for multiple verification sources using synthetic data.
-
-The architecture can represent sources such as:
-
-- GST
-- Udyam / MSME
-- MCA
-- PAN / Income Tax
-- Make in India
-- Debarment
-- DPIIT
-- EPFO
-- ESIC
-- NSIC
-- DigiLocker
-
-> These are **prototype/synthetic adapters**, not claims of live access to restricted government systems.
-
-### 📄 6. Evidence Drawer
-
-Clicking an evaluation result can expose the supporting evidence instead of forcing the officer to trust a generated conclusion.
-
-The drawer can show:
-
-```
-Requirement
-↓ Evidence quote
-↓ Document
-↓ Page
-↓ Extraction method
-↓ Rule calculation
-↓ Result
-```
-
-### 👨‍⚖️ 7. Human-in-the-Loop Adjudication
-
-The platform is designed as **decision support**, not autonomous procurement authority.
-
-Officers can:
-
-- Review evidence
-- Inspect contradictions
-- Confirm a finding
-- Override a recommendation where permitted
-- Record remarks
-- Preserve the automated result
-- Maintain an audit trail
-
----
-
-## 🏆 Golden Demo
-
-The repository contains a frozen **SIH Golden Demo** designed to demonstrate all three evaluation paths.
-
-| Field | Value |
+| Procurement Dashboard & Active Tenders | Extracted Tender Requirements & Rule Contracts |
 |---|---|
-| 🆔 Tender Reference | GEM/2026/B/8912450 |
-| 📄 Tender | Server Compute Infrastructure & Datacenter Equipment Procurement |
-| 📑 Pages | 4 |
-| 📋 Clauses | 11 |
-| 👥 Bidders | 3 |
-| 🏷️ Status | SIH Golden Demo / READY |
+| ![Procurement Dashboard](docs/media/01_dashboard_tenders.png) | ![Extracted Tender Clauses](docs/media/03_tender_clauses_extracted.png) |
+| *Active tender overview, engine health telemetry, and benchmark scenario launcher.* | *Normalized mandatory clauses with `NUMERIC_MIN`, `NUMERIC_MAX`, and `DOC_REQUIRED` rules.* |
 
-**Demo bidders**
-
-| Bidder | Demonstration behavior |
+| Verification Intelligence & Risk Queue | Comparative Compliance Matrix |
 |---|---|
-| 🟢 Enterprise Tech Solutions Ltd | 11 PASS |
-| 🔴 Legacy Hardware Trading Co | 1 PASS · 9 FAIL · 1 REVIEW |
-| 🟡 Apex System Integrators | 3 PASS · 5 FAIL · 3 REVIEW |
+| ![Compliance Matrix Overview](docs/media/05_compliance_matrix_overview.png) | ![Compliance Matrix Table](docs/media/06_compliance_matrix_table.png) |
+| *100-point risk scoring, debarment checks, and statutory authority provenance.* | *Side-by-side `PASS` / `FAIL` / `REVIEW` evaluation across all tender criteria.* |
 
-### 🟢 PASS Scenario — Enterprise Tech Solutions Ltd
-
-Example requirement:
-
-> Minimum processor cores per node = **64**
-> Evidence = **64 physical cores**
-
-Deterministic evaluation:
-
-```
-64 >= 64
-↓
-PASS
-```
-
-The result is supported by bidder evidence rather than an unsupported generated statement.
-
-### 🔴 FAIL Scenario — Legacy Hardware Trading Co
-
-Example financial requirement:
-
-> Required average turnover = **₹5.0 Cr**
-> Observed average turnover = **₹2.1 Cr**
-
-Deterministic evaluation:
-
-```
-₹2.1 Cr < ₹5.0 Cr
-↓
-FAIL
-```
-
-Computed shortfall:
-
-```
-₹5.0 Cr - ₹2.1 Cr = ₹2.9 Cr
-```
-
-### 🟡 REVIEW / Contradiction Scenario — Apex System Integrators
-
-Two documents contain different turnover claims:
-
-```
-Self-declaration → ₹8.0 Cr
-CA certificate   → ₹3.65 Cr
-```
-
-Because the evidence conflicts:
-
-```
-₹8.0 Cr ≠ ₹3.65 Cr
-↓
-REVIEW
-```
-
-The system surfaces both pieces of evidence for human inspection.
-
----
-
-## 🧠 Why Hybrid AI?
-
-| Generic LLM Workflow | BidGuard AI |
+| Slide-Over Evidence Drawer & Citations | Officer Adjudication & Immutable Audit Trail |
 |---|---|
-| Generates an answer | Retrieves evidence |
-| May hallucinate missing information | Missing evidence → REVIEW |
-| Arithmetic delegated to model | Arithmetic handled by deterministic rules |
-| Difficult to audit | Source/page provenance |
-| One opaque result | PASS / FAIL / REVIEW |
-| Fully automated decision risk | Human officer remains final authority |
+| ![Evidence Drawer Citations](docs/media/07_evidence_drawer_citations.png) | ![Officer Adjudication and Audit Trail](docs/media/08_ai_recommendation_audit_trail.png) |
+| *Clause-scoped contradiction inspection linking exact source quotes and page numbers.* | *Mandatory officer justification, override controls, and append-only audit history.* |
 
-The architecture intentionally separates:
+### Additional Platform Views
 
-```
-AI    → Understand / Retrieve
-Rules → Verify
-Evidence → Explain
-Human → Decide
-```
-
----
-
-## 🛡️ Safety & Trust Model
-
-**1. No silent disqualification**
-The platform does not treat an AI-generated conclusion as the final procurement decision.
-
-**2. Evidence before conclusion**
-Compliance findings should be connected to available evidence.
-
-**3. Missing evidence is explicit**
-The system should not manufacture a citation or value when evidence is unavailable.
-
-```
-Missing / ambiguous evidence
-↓
-REVIEW
-```
-
-**4. Deterministic arithmetic**
-Threshold comparisons and calculations are handled by explicit rule logic.
-
-**5. Human authority**
-The authorized procurement officer remains responsible for the final decision.
-
----
-
-## 🧰 Technology Stack
-
-<p align="center">
-  <img src="https://img.shields.io/badge/Next.js-15-black?logo=nextdotjs" alt="Next.js">
-  <img src="https://img.shields.io/badge/React-18-61DAFB?logo=react" alt="React">
-  <img src="https://img.shields.io/badge/TypeScript-5-3178C6?logo=typescript" alt="TypeScript">
-  <img src="https://img.shields.io/badge/Tailwind%20CSS-UI-06B6D4?logo=tailwindcss" alt="Tailwind CSS">
-  <img src="https://img.shields.io/badge/FastAPI-Python-009688?logo=fastapi" alt="FastAPI">
-  <img src="https://img.shields.io/badge/Pydantic-v2-E92063" alt="Pydantic">
-  <img src="https://img.shields.io/badge/PostgreSQL-16-4169E1?logo=postgresql" alt="PostgreSQL">
-  <img src="https://img.shields.io/badge/pgvector-Vector%20Search-336791" alt="pgvector">
-  <img src="https://img.shields.io/badge/Docker-Compose-2496ED?logo=docker" alt="Docker">
-  <img src="https://img.shields.io/badge/NVIDIA-NIM-76B900?logo=nvidia" alt="NVIDIA NIM">
-</p>
-
-| Layer | Technology |
+| Workflow | Preview |
 |---|---|
-| 🖥️ Frontend | Next.js 15 / React / TypeScript |
-| 🎨 UI | Tailwind CSS |
-| 🔗 Icons | Lucide React |
-| ⚡ Backend | Python / FastAPI |
-| 🧾 Validation | Pydantic v2 |
-| 🗄️ Database | PostgreSQL 16 |
-| 🧬 Vector Search | pgvector |
-| 🤖 LLM | NVIDIA NIM — `openai/gpt-oss-20b` |
-| 🧠 Embeddings | NVIDIA Nemotron — `nvidia/nemotron-3-embed-1b` |
-| 📐 Embedding Size | 2048 dimensions |
-| 📄 PDF Processing | PyMuPDF |
-| 👁️ OCR | Tesseract |
-| 🔍 Local RAG | ChromaDB |
-| ⚙️ Rules | Deterministic Python |
-| 🐳 Deployment | Docker / Docker Compose |
+| **Tender NIT Upload Station** — PDF ingestion and automated clause extraction setup | [02_tender_upload_station.png](docs/media/02_tender_upload_station.png) |
+| **Bidder Proposal & Document Workspace** — Multi-bidder dossier ingestion and chunk status | [04_bidder_proposals_documents.png](docs/media/04_bidder_proposals_documents.png) |
+| **Synthetic Statutory Data Explorer** — Multi-registry inspector across modeled fixtures | [09_mock_statutory_explorer.png](docs/media/09_mock_statutory_explorer.png) |
+| **FastAPI OpenAPI Reference** — Typed `/api/v1/*` endpoint documentation | [10_fastapi_openapi_docs.png](docs/media/10_fastapi_openapi_docs.png) |
 
 ---
 
-## 🖥️ UI / UX
+## Reference Scenario (`GEM/2026/B/8912450`)
 
-BidGuard AI uses a restrained government-enterprise visual language:
+The repository includes a deterministic reference scenario (*Server Compute Infrastructure & Datacenter Equipment Procurement*) demonstrating all three verification outcomes across three synthetic bidder profiles:
 
-- 🔵 Deep navy primary navigation
-- 🔷 Blue action surfaces
-- ⚪ Light administrative backgrounds
-- 🟢 Clear PASS indicators
-- 🔴 Clear FAIL indicators
-- 🟡 Clear REVIEW indicators
-- 📄 Evidence-focused panels
-- 📊 Dense but readable compliance tables
-
-**Core palette**
-
-| Token | Value |
-|---|---|
-| Primary Navy | `#0F2D5B` |
-| Secondary Blue | `#1F4E9E` |
-| Accent Blue | `#2E73D6` |
-| Cyan / Teal | `#17A2B8` |
-| Background | `#F5F8FB` |
-| Surface | `#FFFFFF` |
-| Border | `#E9EEF5` |
-| Text | `#2B3A55` |
-| Secondary Text | `#6B7C93` |
-| Success | `#28A745` |
-| Danger | `#DC3545` |
-| Warning | `#FFC107` |
+| Bidder | Outcome Profile | Key Verification Behavior |
+|---|---|---|
+| **Enterprise Tech Solutions Ltd** | `11 PASS` | Satisfies all technical, financial, experience, and delivery thresholds (e.g., 64 cores >= 64 cores). |
+| **Legacy Hardware Trading Co** | `1 PASS · 9 FAIL · 1 REVIEW` | Deterministic shortfall flags (e.g., observed ₹2.1 Cr turnover vs. mandatory ₹5.0 Cr minimum = ₹2.9 Cr shortfall). |
+| **Apex System Integrators** | `3 PASS · 5 FAIL · 3 REVIEW` | Surfaces cross-document contradictions (e.g., ₹8.0 Cr self-declaration vs. ₹3.65 Cr CA certificate) for human review. |
 
 ---
 
-## 📊 Dashboard
+## Repository Structure
 
-The dashboard provides a procurement-oriented overview of:
-
-- 📋 Active tenders
-- 📑 Clause counts
-- 👥 Bidder counts
-- 🔍 Verification status
-- 🟢 PASS / 🔴 FAIL / 🟡 REVIEW summaries
-- 🏛️ Statutory verification state
-- 📄 Evidence access
-- 🧪 Synthetic mock-data exploration
-
-The current sandbox includes the SIH Golden Demo plus additional synthetic tender scenarios.
-
----
-
-## 🧪 Testing & Verification
-
-The verified repository state includes:
-
-| Verification | Result |
-|---|---|
-| 🧪 E2E procurement flow | **6/6 passed** |
-| 🔧 Backend tests | **25/25 passed** |
-| ✅ Total automated tests | **31/31 passed** |
-| 🏗️ Frontend production build | Clean |
-| 🔍 `git diff --check` | Passed |
-| 🔐 Secret scan | No secrets detected |
-
-> These are repository verification results. They are **not** AI accuracy claims.
-
-**Run tests**
-
-```bash
-# Backend tests
-pytest backend/test_api_bidders_evaluations.py \
-       backend/test_api_mock_explorer.py -v
-
-# End-to-end tests
-pytest tests/e2e/test_procurement_flow.py -v
-
-# Frontend production build
-cd frontend
-npm run build
+```text
+BidGuard-AI/
+├── .github/
+│   ├── ISSUE_TEMPLATE/             # Issue templates
+│   ├── ISSUES/                     # Architecture issue notes
+│   ├── workflows/ci.yml            # Backend pytest & Next.js build CI pipeline
+│   └── pull_request_template.md
+├── ai-engine/                      # Standalone AI extraction, RAG & matcher modules
+│   ├── adapters/                   # LLM provider adapters
+│   ├── extractors/                 # PDF, requirement, and evidence extractors
+│   ├── matcher/                    # Semantic matcher & deterministic rule validator
+│   ├── rag/                        # Retriever & vector store wrappers
+│   └── schemas.py
+├── backend/                        # FastAPI backend service
+│   ├── alembic/                    # Database migrations (0001..0017, RLS & audit triggers)
+│   ├── app/
+│   │   ├── api/v1/                 # Auth, tenders, bidders, evaluations, statutory, audit
+│   │   ├── core/                   # Settings, async/sync DB, JWT security
+│   │   ├── models/                 # SQLAlchemy models
+│   │   ├── schemas/                # Pydantic v2 request/response contracts
+│   │   └── services/               # Extraction, compliance engine, scoring, OCR, verification
+│   ├── mock_data/                  # Synthetic statutory registry fixtures
+│   ├── sample_data/                # Sample procurement payloads
+│   ├── seed_golden_demo.py         # Deterministic reference scenario seeder
+│   └── requirements.txt
+├── data/                           # Data strategy & synthetic benchmark documents
+│   ├── sample/
+│   └── synthetic/
+├── docker/                         # Backend/frontend Dockerfiles, Caddyfile, prod compose
+├── docs/
+│   ├── api/                        # API & frontend integration contracts
+│   ├── architecture/               # System architecture, schema, and data-flow docs
+│   ├── decisions/                  # Architecture decision records
+│   ├── demo/                       # Walkthrough & reference scenario guides
+│   ├── media/                      # Demo GIF/MP4, architecture diagram & UI screenshots
+│   └── DEPLOYMENT.md               # Production deployment & operational runbook
+├── frontend/                       # Next.js 15 TypeScript web application
+│   ├── src/
+│   │   ├── app/                    # App Router pages (tenders, compliance, audit, mock-data)
+│   │   ├── components/             # AppShell, EvidenceDrawer, Compliance panels
+│   │   ├── context/                # AuthContext
+│   │   └── lib/                    # Typed API client, RBAC helpers, readiness state
+│   └── tests/                      # Frontend unit & RBAC contract tests
+├── scripts/                        # Dev setup, API check & lint/test runners
+├── tests/e2e/                      # End-to-end procurement flow tests
+├── .env.example                    # Local environment configuration template
+├── .env.production.example         # Production environment configuration template
+├── docker-compose.yml              # Local multi-container stack
+├── CONTRIBUTING.md
+├── CODE_OF_CONDUCT.md
+├── LICENSE
+└── SECURITY.md
 ```
 
 ---
 
-## 🚀 Local Development
+## Quick Start
 
 ### Prerequisites
 
-- 🐍 Python 3.11+
-- 🟢 Node.js 20+
-- 📦 npm
-- 🐙 Git
-- 🐳 Docker (optional)
+- **Docker & Docker Compose** (recommended for full-stack startup)
+- Or for local development: **Python 3.11+**, **Node.js 20+**, **PostgreSQL 16** with `pgvector`
 
-### 1. Clone
+### 1. Clone & Configure
 
 ```bash
-git clone https://github.com/harshilsetty/sih26100-bidguard.git
-cd sih26100-bidguard
+git clone https://github.com/harshilsetty/BidGuard-AI.git
+cd BidGuard-AI
+cp .env.example .env
 ```
 
-### 2. Backend
+### 2. Run with Docker Compose
+
+```bash
+docker compose up --build
+```
+
+Services started by `docker-compose.yml`:
+
+| Service | Address |
+|---|---|
+| **Next.js Frontend** | `http://localhost:3000` |
+| **FastAPI Backend** | `http://localhost:8000` |
+| **OpenAPI / Swagger Docs** | `http://localhost:8000/docs` |
+| **ChromaDB** | `http://localhost:8001` |
+| **PostgreSQL 16 (`pgvector`)** | `localhost:5432` |
+
+### 3. Local Development Setup
+
+#### Backend
 
 ```bash
 cd backend
 python -m venv .venv
-```
-
-Windows PowerShell:
-```powershell
-.venv\Scripts\Activate.ps1
-```
-
-Linux / macOS:
-```bash
-source .venv/bin/activate
-```
-
-Install dependencies:
-```bash
+# Windows PowerShell: .venv\Scripts\Activate.ps1
+# Linux / macOS:      source .venv/bin/activate
 pip install -r requirements.txt
-```
-
-Start FastAPI:
-```bash
+alembic upgrade head
+python seed_golden_demo.py
 uvicorn app.main:app --host 0.0.0.0 --port 8000
 ```
 
-### 3. Frontend
-
-Open another terminal:
+#### Frontend
 
 ```bash
 cd frontend
@@ -560,276 +236,31 @@ npm install
 npm run dev
 ```
 
-### 4. Seed the Golden Demo
+---
 
-From `backend/`:
+## Verification & Quality Checks
+
+Run automated backend, end-to-end, and frontend build checks locally:
 
 ```bash
-python seed_golden_demo.py
-```
-
-The seeder is designed to preserve the verified Golden Demo scenario.
-
-### 🌐 Local URLs
-
-| Service | URL |
-|---|---|
-| 🖥️ Frontend | http://localhost:3000 |
-| ⚡ FastAPI | http://localhost:8000 |
-| 📚 Swagger | http://localhost:8000/docs |
-| 📖 ReDoc | http://localhost:8000/redoc |
-
-### 🐳 Docker
-
-From repository root:
-
-```bash
-docker compose up --build
-```
-
-Typical services:
-
-```
-Frontend  → localhost:3000
-Backend   → localhost:8000
-PostgreSQL → localhost:5432
-```
-
----
-
-## 📁 Project Structure
-
-```
-.
-├── .github/                    # GitHub workflows and templates
-├── ai-engine/                  # AI / retrieval components
-├── backend/                    # FastAPI backend
-│   ├── app/
-│   │   ├── api/                # API routes
-│   │   ├── core/               # Configuration / DB
-│   │   ├── models/             # SQLAlchemy models
-│   │   ├── schemas/            # Pydantic schemas
-│   │   └── services/           # Extraction / rules / verification
-│   ├── mock_data/              # Synthetic statutory fixtures
-│   ├── seed_golden_demo.py     # Golden Demo seeder
-│   └── requirements.txt
-├── data/
-│   ├── sample/                 # Sample procurement documents
-│   └── synthetic/              # Synthetic data
-├── docs/                       # Architecture / API / demo docs
-├── frontend/                   # Next.js application
-│   ├── public/
-│   └── src/
-│       ├── app/
-│       ├── components/
-│       └── lib/
-├── scripts/                    # Utility scripts
-├── tests/
-│   └── e2e/                    # End-to-end tests
-├── .env.example
-├── .gitignore
-├── docker-compose.yml
-├── CONTRIBUTING.md
-├── CODE_OF_CONDUCT.md
-├── LICENSE
-├── README.md
-└── SECURITY.md
-```
-
----
-
-## 🗃️ Data Transparency & Limitations
-
-### Synthetic demonstration data
-
-The prototype uses realistic synthetic procurement scenarios for demonstration and testing.
-
-This includes:
-
-- Tender scenarios
-- Bidder profiles
-- Financial evidence
-- Technical evidence
-- Statutory registry fixtures
-
-The synthetic environment allows the team to demonstrate the architecture without claiming access to confidential procurement information.
-
-### Current limitations
-
-**🏛️ Government integrations**
-Production deployment would require authorized APIs, credentials, security controls, agreements and institutional approval.
-
-**📄 OCR**
-Poor-quality scanned documents can reduce extraction quality.
-
-The system therefore treats uncertain evidence as a candidate for **human review** rather than silently inventing information.
-
-**📋 Procurement scope**
-The current prototype is focused on configurable Goods / Services procurement compliance scenarios and is not presented as a complete implementation of every procurement rule or contract type.
-
----
-
-## 🔭 Future Scope
-
-Potential future extensions include:
-
-- 🔗 Authorized GeM API integration
-- 🏛️ Authenticated statutory data connectors
-- 🌐 Multilingual Indian-language document processing
-- 📑 Advanced table and scanned-document extraction
-- 🔐 Stronger cryptographic audit mechanisms
-- 📊 Cross-tender analytics
-- 🔄 Configurable rule packs for different procurement categories
-- 🧠 Improved retrieval and evidence ranking
-- 📈 Evaluation dashboards for verification quality
-
-> These are future directions, not current production capabilities.
-
----
-
-## 📚 Research & Design Basis
-
-The platform's design is informed by:
-
-- General Financial Rules (GFR 2017)
-- Public procurement documentation and workflows
-- Explainable / evidence-grounded AI principles
-- Retrieval-Augmented Generation (RAG)
-- Deterministic rule-based verification
-- Human-in-the-loop decision support
-
-The key architectural idea is:
-
-> **Semantic AI + Evidence Retrieval + Deterministic Rules + Human Review = Auditable Decision Support**
-
----
-
-## 👥 Team BidGuard
-
-| Member | Role |
-|---|---|
-| 👨‍💻 Harshil | BTech AIML · Team Lead |
-| ☁️ Karthik | Cloud |
-| 💻 Kethana | Full Stack |
-| ☁️ Jahnavi | Cloud |
-| 💻 Kesav | Full Stack |
-| 🤖 Rohitha | BCA · AIML · Final Year |
-
----
-
-## 🤝 Responsible Use
-
-BidGuard AI is intended as an officer-assistive procurement verification platform.
-
-It should **not** be treated as an autonomous authority for:
-
-- ❌ Contract awards
-- ❌ Automatic vendor disqualification
-- ❌ Final statutory determinations
-- ❌ Replacing procurement committees
-- ❌ Making unsupported conclusions from missing evidence
-
-Instead:
-
-```
-System finds evidence
-↓ Rules verify evidence
-↓ System explains result
-↓ Officer reviews
-↓ Officer decides
-```
-
----
-
-## 🔐 Security
-
-Please do not commit:
-
-- `.env`
-- `.env.local`
-- API keys
-- Access tokens
-- Private keys
-- Passwords
-- Production credentials
-- Confidential procurement documents
-
-Use `.env.example` as the configuration template.
-
-For vulnerability reporting, see [SECURITY.md](SECURITY.md).
-
----
-
-## 🤝 Contributing
-
-Contributions should follow the repository contribution guidelines.
-
-```bash
-# Create a branch
-git checkout -b feature/your-feature
-
-# Run tests
+# Backend verification suite (from backend/)
+cd backend
 pytest -v
 
-# Build frontend
+# End-to-end procurement flow tests (from repo root)
+pytest tests/e2e/test_procurement_flow.py -v
+
+# Frontend typecheck, unit tests, and production build (from frontend/)
 cd frontend
+npx tsc --noEmit
+npm test
 npm run build
 ```
 
-Before opening a pull request:
-
-- ✅ Keep changes focused
-- ✅ Add/update tests where appropriate
-- ✅ Avoid committing secrets
-- ✅ Update documentation when behavior changes
-- ✅ Verify the application still builds
-
-See [CONTRIBUTING.md](CONTRIBUTING.md).
+For production deployment procedures and PostgreSQL RLS hardening, see [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md). For vulnerability reporting, see [SECURITY.md](SECURITY.md).
 
 ---
 
-## 📜 License
+## License
 
-This project is distributed under the license included in [LICENSE](LICENSE).
-
----
-
-## 🇮🇳 Smart India Hackathon 2026
-
-| Field | Details |
-|---|---|
-| 🏆 Competition | Smart India Hackathon 2026 |
-| 🆔 Problem Statement | SIH26100 |
-| 📌 Theme | Smart Automation |
-| 💻 Category | Software |
-| 🛡️ Project | BidGuard AI |
-| 🎯 Domain | AI-powered procurement compliance |
-
-### 🔗 Project Links
-
-- 💻 Repository: [https://github.com/harshilsetty/sih26100-bidguard](https://github.com/harshilsetty/sih26100-bidguard)
-- 🏆 Smart India Hackathon: [https://www.sih.gov.in/](https://www.sih.gov.in/)
-- 🛒 Government e-Marketplace: [https://gem.gov.in/](https://gem.gov.in/)
-
----
-
-## ⭐ Closing
-
-BidGuard AI is built around one principle:
-
-> AI should make procurement review **faster** without making procurement decisions **less accountable**.
-
-```
-🧠 AI assists
-📄 Evidence explains
-⚙️ Rules verify
-👨‍⚖️ Humans decide
-```
-
-<p align="center">
-  <strong>Built for Smart India Hackathon 2026 · SIH26100</strong><br>
-  <em>Team BidGuard</em>
-</p>
-#   B i d G u a r d - A I  
- #   B i d G u a r d - A I  
- 
+Distributed under the Apache License 2.0. See [LICENSE](LICENSE) for full terms.

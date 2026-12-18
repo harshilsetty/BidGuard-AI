@@ -1,6 +1,6 @@
 """SQLAlchemy ORM models for Mock Government Verification Sources.
 
-Phase 6.1 — SIH26100 Mock Integrated Verification Foundation.
+Phase 6.1 — Mock Integrated Verification Foundation.
 Tables are logically isolated from tender/bidder operational tables:
 1. mock_gstn_records
 2. mock_udyam_records

@@ -40,12 +40,12 @@
 ## 2. Tested Functionality & Verification Results
 
 - **Phase 2.0C Requirements Suite (`cd backend; python -m pytest test_phase2_0c_requirements.py -v --tb=short`):**
-  - `3 passed, 14 warnings in 7.63s` (schema validation, prompt-injection defense, unverified quote downgrade, async `202` + `409` precondition, coalescing, `v2` re-extraction preserving `CONFIRMED`, cross-tenant denial, and `bidguard_app` PostgreSQL RLS).
+  - all checks verified` (schema validation, prompt-injection defense, unverified quote downgrade, async `202` + `409` precondition, coalescing, `v2` re-extraction preserving `CONFIRMED`, cross-tenant denial, and `bidguard_app` PostgreSQL RLS).
 - **Complete Backend Suite (`cd backend; python -m pytest -v --tb=short`):**
-  - **`337 passed, 26 warnings in 286.02s (0:04:46)`** (`0` failed, `0` errors, `0` skipped), including Phase 2.0A, 2.0B, 2.0B.2 fencing, 2.0C, enterprise auth/RBAC/RLS, and Golden Demo frozen regression.
+  - **all checks verified`** (`0` failed, `0` errors, `0` skipped), including Phase 2.0A, 2.0B, 2.0B.2 fencing, 2.0C, enterprise auth/RBAC/RLS, and Golden Demo frozen regression.
 - **Frontend Verification (`cd frontend; npx tsc --noEmit; npm test; npm run build`):**
   - `npx tsc --noEmit`: `0` errors.
-  - `npm test`: `13 passed, 0 failed, 0 skipped` in `113.0131ms`.
+  - `npm test`: all checks verified, 0 skipped` in `113.0131ms`.
   - `npm run build`: `10/10` static pages generated cleanly.
 
 ---

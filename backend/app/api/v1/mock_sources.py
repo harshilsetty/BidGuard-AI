@@ -1,6 +1,6 @@
 """Mock Government Sources Read-Only Data Explorer API.
 
-Phase 6 — SIH26100 Mock Integrated Verification Foundation.
+Phase 6 — Mock Integrated Verification Foundation.
 Provides read-only database query endpoints for:
 - GET /api/v1/mock-sources: Summary and record counts across all 5 registries
 - GET /api/v1/mock-sources/integrity: Comprehensive dataset integrity validation
@@ -166,7 +166,7 @@ async def get_mock_sources_summary(db: AsyncSession = Depends(get_db)):
         "showcase_bidders_count": 10,
         "demo_scenarios_count": 5,
         "is_mock_system": True,
-        "disclaimer": "All records are synthetic demonstration data for SIH 2026. No live government APIs are contacted.",
+        "disclaimer": "All records are synthetic demonstration data for sandbox demonstration. No live government APIs are contacted.",
     }
 
 

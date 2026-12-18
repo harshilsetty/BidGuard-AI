@@ -1,6 +1,6 @@
 """Comprehensive Verification Intelligence & Officer Risk View Tests.
 
-Phase 8.4 — SIH26100 Verification Intelligence Layer.
+Phase 8.4 — Verification Intelligence Layer.
 Tests all 33 required verification scenarios, invariants, and protections:
 1. verification history is append-only
 2. two executions create two records

@@ -1,4 +1,4 @@
-# AI Engine — BidGuard (SIH26100)
+# AI Engine — BidGuard AI
 
 The `ai-engine` module houses the intelligence extraction, vector indexing, retrieval-augmented generation (RAG), and semantic matching components of BidGuard.
 

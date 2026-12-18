@@ -1,6 +1,6 @@
 """Pydantic schemas for Compliance Scoring, Risk Assessment, and Bidder Ranking.
 
-Phase 6.4 — SIH26100 Compliance Score + Risk + Bidder Ranking Layer.
+Phase 6.4 — Compliance Score + Risk + Bidder Ranking Layer.
 
 Core Architecture & Locked Rules:
 1. 100-Point Scoring Model:

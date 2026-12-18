@@ -1,6 +1,6 @@
 """Evidence Fusion Service.
 
-Phase 6.3 — SIH26100 Evidence Fusion Foundation.
+Phase 6.3 — Evidence Fusion Foundation.
 Normalizes, groups, and fuses evidence across Bidder Documents and Mock Statutory Sources:
 - BIDDER_DOCUMENT
 - GSTN

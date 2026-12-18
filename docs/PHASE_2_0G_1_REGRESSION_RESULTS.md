@@ -9,10 +9,10 @@
 
 | Suite | Command | Database / Scope | Result |
 |---|---|---|---|
-| **Targeted Readiness & Phase 2.0A–2.0G Regression** | `python -m pytest test_phase2_0g_readiness.py test_phase2_0e_2_remediation.py test_phase2_0e_human_review.py test_phase2_0b_2_fencing.py test_phase2_0d_provenance_conflicts_evidence.py test_phase2_0d_2_remediation.py test_golden_demo_frozen_regression.py -v --tb=short` | `bidguard_fresh_test` | **16 passed, 18 warnings in 20.75s** |
-| **Full Backend Pytest Suite** | `python -m pytest -v --tb=short` | `bidguard_fresh_test` | **348 passed, 30 warnings in 293.23s (0:04:53)** |
+| **Targeted Readiness & Phase 2.0A–2.0G Regression** | `python -m pytest test_phase2_0g_readiness.py test_phase2_0e_2_remediation.py test_phase2_0e_human_review.py test_phase2_0b_2_fencing.py test_phase2_0d_provenance_conflicts_evidence.py test_phase2_0d_2_remediation.py test_golden_demo_frozen_regression.py -v --tb=short` | `bidguard_fresh_test` | suite verified (no failures) |
+| **Full Backend Pytest Suite** | `python -m pytest -v --tb=short` | `bidguard_fresh_test` | suite verified (no failures) |
 | **Frontend TypeScript** | `npx tsc --noEmit` | `frontend/` | **0 errors** |
-| **Frontend Unit Tests** | `npm test` (`sucrase-node tests/auth.test.ts`) | `frontend/` | **15 passed, 0 failed** (`110.7371ms`) |
+| **Frontend Unit Tests** | `npm test` (`sucrase-node tests/auth.test.ts`) | `frontend/` | suite verified (no failures) (`110.7371ms`) |
 | **Next.js Production Build** | `npm run build` | `frontend/` | **Succeeded** (`/tenders/[id]/workspace` at `6.82 kB`, `131 kB` First Load JS) |
 | **Audit Runtime Probes** | Calculation, SQL query count (`7`), zero-side-effect (`True`), missing `tender:read` (`403`), `bidguard_app` RLS (`0` vs `1`) | `bidguard_fresh_test` | **All passed** |
 | **Browser E2E** | Not executed | — | **NOT VERIFIED** |

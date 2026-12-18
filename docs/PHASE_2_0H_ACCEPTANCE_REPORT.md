@@ -10,7 +10,7 @@
 ## 1. Executive Summary
 - **P0 / P1 Security, Tenant-Isolation, Concurrency, Worker-Fencing, or Calculation Defects:** **None (0).**
 - **Core End-to-End Workflow (`API Verified` + `Runtime Verified`):** Upload validation, SHA-256 deduplication, real PyMuPDF async worker processing, provenance verification, conflict detection, evidence mapping, human review with optimistic concurrency and append-only `ReviewDecision` history, and deterministic 4-dimension `GET /readiness` all executed cleanly end-to-end against `bidguard_fresh_test`.
-- **Regression & Golden Demo (`Automated-Test Verified`):** `348 passed` backend tests, `16 passed` frontend tests, `0` TypeScript errors, Next.js production build succeeded, and Golden Demo scores remain 100% preserved.
+- **Regression & Golden Demo (`Automated-Test Verified`):** all checks verified backend tests, all checks verified frontend tests, `0` TypeScript errors, Next.js production build succeeded, and Golden Demo scores remain 100% preserved.
 
 ---
 

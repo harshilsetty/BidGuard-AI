@@ -1,4 +1,4 @@
-"""Automated Test Suite for SIH 2026 Phase 6.3 Step 2 — Cross-Source Verification.
+"""Automated Test Suite for Phase 6.3 Step 2 — Cross-Source Verification.
 
 Verifies the 19 core requirements of Phase 6.3 Step 2:
 1. turnover mismatch -> INCONSISTENT

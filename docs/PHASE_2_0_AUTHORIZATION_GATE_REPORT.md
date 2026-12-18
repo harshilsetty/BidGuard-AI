@@ -10,7 +10,7 @@
 
 ## 1. Repository Baseline & Verified Capabilities
 
-- **Enterprise Foundation (Phases 1.0–1.4):** Authentication (in-memory JWT + rotating HttpOnly cookie), RBAC (5 roles, 15 permissions), PostgreSQL 16 + `pgvector` 0.8.6 (`FORCE ROW LEVEL SECURITY` on 13 tables, immutable `audit_logs` trigger), organization onboarding, role-based workspaces, and `/audit` viewer are verified and passing (`326` backend tests + `25/25` Phase 1.4 tests + `11/11` frontend tests + `next build`).
+- **Enterprise Foundation (Phases 1.0–1.4):** Authentication (in-memory JWT + rotating HttpOnly cookie), RBAC (5 roles, 15 permissions), PostgreSQL 16 + `pgvector` 0.8.6 (`FORCE ROW LEVEL SECURITY` on 13 tables, immutable `audit_logs` trigger), organization onboarding, role-based workspaces, and `/audit` viewer are verified and succeeding (`326` backend tests + `25/25` Phase 1.4 tests + `11/11` frontend tests + `next build`).
 - **Existing Procurement Pipeline:** PyMuPDF + PaddleOCR page extraction (`pdf_extractor.py`), 3-page sliding-window NVIDIA NIM extraction (`clause_extractor.py`), deterministic provenance check (`verify_source_text_presence`), `Vector(2048)` chunks, and frozen Golden Demo (`GEM/2026/B/8912450`).
 
 ## 2. Confirmed P1 Gaps Requiring First-Wave Remediation

@@ -1,6 +1,6 @@
-# Backend REST API Specification — BidGuard (SIH26100)
+# Backend REST API Specification — BidGuard AI
 
-**Version**: 1.0.0 (SIH MVP Frozen Specification)  
+**Version**: 1.0.0 (v1.0 Frozen Specification)  
 **Base URL**: `http://localhost:8000/api/v1`  
 **Content-Type**: `application/json` (unless multipart upload)  
 

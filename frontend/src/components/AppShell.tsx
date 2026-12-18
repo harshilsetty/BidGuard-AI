@@ -126,7 +126,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             GOVERNMENT OF INDIA • GeM PROCUREMENT VERIFICATION
           </span>
           <div className="hidden sm:flex items-center space-x-3 text-slate-300">
-            <span>SIH26100</span>
+            <span>BidGuard AI</span>
             <span>•</span>
             <span className="text-emerald-400 font-medium flex items-center">
               <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 mr-1.5 inline-block" />
@@ -288,7 +288,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             <div className="max-w-7xl mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-2 text-center sm:text-left">
               <div>
                 <strong className="text-[#101C32] font-semibold">
-                  BidGuard AI (SIH26100)
+                  BidGuard AI
                 </strong>{" "}
                 — Intelligence behind every bid
               </div>

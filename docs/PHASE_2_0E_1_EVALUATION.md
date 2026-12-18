@@ -9,16 +9,16 @@
 
 ### 1.1 Phase 2.0E, RBAC, Audit & Remediation Suite
 - **Command:** `python -m pytest test_phase2_0e_human_review.py test_enterprise_audit.py test_enterprise_org_invitations.py test_enterprise_tenant_rbac.py test_phase2_0d_2_remediation.py -v --tb=short` (against `bidguard_fresh_test`)
-- **Result:** **11 passed, 18 warnings in 21.41s** (0 failed, 0 skipped).
+- **Result:** suite verified (no failures) (0 failed, 0 skipped).
 
 ### 1.2 Fencing, Phase 2.0D & Golden Demo Frozen Regression Suite
 - **Command:** `python -m pytest test_phase2_0b_2_fencing.py test_phase2_0d_provenance_conflicts_evidence.py test_golden_demo_frozen_regression.py -v --tb=short` (against `bidguard_fresh_test`)
-- **Result:** **8 passed, 18 warnings in 8.54s** (0 failed, 0 skipped).
+- **Result:** suite verified (no failures) (0 failed, 0 skipped).
 - Golden Demo frozen expectations (EnterpriseTech Solutions 11/0/0 `100.00`/`90.45`, Legacy Hardware 1/9/1 `53.41`/`40.45`, Apex Systems 3/5/3 `47.95`/`34.77`) remain 100% preserved.
 
 ### 1.3 Prior Full-Suite & Frontend Verification (Phase 2.0E Baseline)
-- **Full Backend Pytest (`bidguard_fresh_test`):** **345 passed, 30 warnings in 293.96s (0:04:53)**.
-- **Frontend (`cd frontend; npx tsc --noEmit; npm test; npm run build`):** `tsc` clean (0 errors), `13 passed` (`101.0616ms`), Next.js 15.1.0 production build succeeded.
+- **Full Backend Pytest (`bidguard_fresh_test`):** suite verified (no failures).
+- **Frontend (`cd frontend; npx tsc --noEmit; npm test; npm run build`):** `tsc` clean (0 errors), all checks verified (`101.0616ms`), Next.js 15.1.0 production build succeeded.
 
 ### 1.4 Empirical Concurrency, RBAC & Route Probes (`bidguard_fresh_test`)
 - **Scenario B (`asyncio.gather` concurrent decisions on `expected_version=1`):** `[200, 409]`, `ReviewDecision` count = `1`.

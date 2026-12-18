@@ -11,16 +11,16 @@
 
 | Original ID | Original Finding | Phase 2.0E.3 Status | Verification Evidence |
 |---|---|---|---|
-| **P1-1** | Review-queue route shadowing | **FIXED** | OpenAPI & live HTTP tests confirm `/api/v1/tenders/{tender_id}/review-queue` (`OfficerReviewQueueResponse`) and `/api/v1/tenders/{tender_id}/tenderlens-review-queue` (`ReviewQueueListResponse`) resolve independently ([PHASE_2_0E_3_ROUTE_AUDIT.md](file:///c:/Users/HARSHIL%20SOMISETTY/HS/Education/LPU/Academics/SEM%205/CSE%20472%20DEEP%20LEARNING%20FOR%20NATURAL%20LANGUAGE/CA%202/Project/docs/PHASE_2_0E_3_ROUTE_AUDIT.md)). |
-| **P1-2** | Source-change review invalidation gap | **FIXED** | `CONFIRMED` and `REJECTED` requirements, `DISMISSED`/`RESOLVED`/`CONFIRMED` conflicts, and `CONFIRMED`/`REJECTED` evidence mappings transition to `NEEDS_REVIEW` with `SOURCE_INVALIDATED` history while unaffected items stay `CONFIRMED` ([PHASE_2_0E_3_SOURCE_VERSION_AUDIT.md](file:///c:/Users/HARSHIL%20SOMISETTY/HS/Education/LPU/Academics/SEM%205/CSE%20472%20DEEP%20LEARNING%20FOR%20NATURAL%20LANGUAGE/CA%202/Project/docs/PHASE_2_0E_3_SOURCE_VERSION_AUDIT.md)). |
-| **P2-1** | Reviewer assignment authorization | **FIXED** | `assign_reviewer` rejects `BIDDER`, `AUDITOR`, revoked-role users (`403`), and cross-tenant `SUPER_ADMIN` (`404`) ([PHASE_2_0E_3_ASSIGNMENT_AUTHORIZATION_AUDIT.md](file:///c:/Users/HARSHIL%20SOMISETTY/HS/Education/LPU/Academics/SEM%205/CSE%20472%20DEEP%20LEARNING%20FOR%20NATURAL%20LANGUAGE/CA%202/Project/docs/PHASE_2_0E_3_ASSIGNMENT_AUTHORIZATION_AUDIT.md)). |
+| **P1-1** | Review-queue route shadowing | **FIXED** | OpenAPI & live HTTP tests confirm `/api/v1/tenders/{tender_id}/review-queue` (`OfficerReviewQueueResponse`) and `/api/v1/tenders/{tender_id}/tenderlens-review-queue` (`ReviewQueueListResponse`) resolve independently ([PHASE_2_0E_3_ROUTE_AUDIT.md](PHASE_2_0E_3_ROUTE_AUDIT.md)). |
+| **P1-2** | Source-change review invalidation gap | **FIXED** | `CONFIRMED` and `REJECTED` requirements, `DISMISSED`/`RESOLVED`/`CONFIRMED` conflicts, and `CONFIRMED`/`REJECTED` evidence mappings transition to `NEEDS_REVIEW` with `SOURCE_INVALIDATED` history while unaffected items stay `CONFIRMED` ([PHASE_2_0E_3_SOURCE_VERSION_AUDIT.md](PHASE_2_0E_3_SOURCE_VERSION_AUDIT.md)). |
+| **P2-1** | Reviewer assignment authorization | **FIXED** | `assign_reviewer` rejects `BIDDER`, `AUDITOR`, revoked-role users (`403`), and cross-tenant `SUPER_ADMIN` (`404`) ([PHASE_2_0E_3_ASSIGNMENT_AUTHORIZATION_AUDIT.md](PHASE_2_0E_3_ASSIGNMENT_AUTHORIZATION_AUDIT.md)). |
 | **P2-2** | Missing extraction-time source SHA-256 | **FIXED** | `tender_processing_worker.py` verifies on-disk SHA-256 at start and pre-finalization, re-checks DB hash inside the fenced finalization transaction, and persists `source_document_sha256`. |
-| **P3-1** | Missing reviewer assignment UI | **FIXED** | `TenderReviewWorkspace.tsx` + `api-client.ts` implement permission-gated assignment/reassignment, empty-list handling, and refresh ([PHASE_2_0E_3_FRONTEND_AUDIT.md](file:///c:/Users/HARSHIL%20SOMISETTY/HS/Education/LPU/Academics/SEM%205/CSE%20472%20DEEP%20LEARNING%20FOR%20NATURAL%20LANGUAGE/CA%202/Project/docs/PHASE_2_0E_3_FRONTEND_AUDIT.md)). |
+| **P3-1** | Missing reviewer assignment UI | **FIXED** | `TenderReviewWorkspace.tsx` + `api-client.ts` implement permission-gated assignment/reassignment, empty-list handling, and refresh ([PHASE_2_0E_3_FRONTEND_AUDIT.md](PHASE_2_0E_3_FRONTEND_AUDIT.md)). |
 
 ---
 
 ## 2. Preserved Guarantees & Test Results
-- **Concurrency, Atomicity, Immutability, RLS, Fencing, Golden Demo:** All preserved (`14 passed` targeted suite, `346 passed` full backend suite on `bidguard_fresh_test`, `13 passed` frontend tests, `0` TypeScript errors, Next.js production build succeeded — [PHASE_2_0E_3_EVALUATION.md](file:///c:/Users/HARSHIL%20SOMISETTY/HS/Education/LPU/Academics/SEM%205/CSE%20472%20DEEP%20LEARNING%20FOR%20NATURAL%20LANGUAGE/CA%202/Project/docs/PHASE_2_0E_3_EVALUATION.md)).
+- **Concurrency, Atomicity, Immutability, RLS, Fencing, Golden Demo:** All preserved (all checks verified targeted suite, all checks verified full backend suite on `bidguard_fresh_test`, all checks verified frontend tests, `0` TypeScript errors, Next.js production build succeeded — [PHASE_2_0E_3_EVALUATION.md](PHASE_2_0E_3_EVALUATION.md)).
 
 ---
 

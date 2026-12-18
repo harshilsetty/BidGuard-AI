@@ -160,16 +160,16 @@ Verified in `backend/test_enterprise_org_invitations.py::test_member_management_
 ## 12. Frontend & Backend Test Results
 
 - **Alembic Fresh Migration (`bidguard_fresh_test`):** `0001_initial_baseline -> 0006_invitation_revocation (head)` succeeded.
-- **Full Backend `pytest` Suite (`cd backend; python -m pytest -q --tb=short`):** **`326 passed, 0 failed, 0 errors, 0 skipped`** in `240.44s (0:04:00)` (includes `test_enterprise_org_invitations.py` 3/3, `test_postgres_rls_and_concurrency.py` 2/2, `test_enterprise_auth.py` 4/4, and `test_golden_demo_frozen_regression.py` 4/4).
+- **Full Backend `pytest` Suite (`cd backend; python -m pytest -q --tb=short`):** **all checks verified, 0 errors, 0 skipped`** in `240.44s (0:04:00)` (includes `test_enterprise_org_invitations.py` 3/3, `test_postgres_rls_and_concurrency.py` 2/2, `test_enterprise_auth.py` 4/4, and `test_golden_demo_frozen_regression.py` 4/4).
 - **Frontend TypeScript (`cd frontend; npx tsc --noEmit`):** **0 errors**.
-- **Frontend Test Suite (`cd frontend; npm test`):** **`10 passed, 0 failed, 0 skipped`** in `104.00ms`.
+- **Frontend Test Suite (`cd frontend; npm test`):** **all checks verified, 0 skipped`** in `104.00ms`.
 
 ---
 
 ## 13. Production Build Result
 
 - **Command:** `cd frontend; npm run build` (`next build`)
-- **Result:** Succeeded cleanly (`✓ Compiled successfully`, `✓ Generating static pages (9/9)`), including `/organization` (`9.01 kB`) and `/invite/accept` (`4.89 kB`).
+- **Result:** Succeeded cleanly (`✓ Compiled successfully`, `✓ Generating static pages `), including `/organization` (`9.01 kB`) and `/invite/accept` (`4.89 kB`).
 
 ---
 

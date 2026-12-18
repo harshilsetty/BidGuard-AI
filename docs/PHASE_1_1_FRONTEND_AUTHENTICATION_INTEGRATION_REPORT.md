@@ -139,7 +139,7 @@ Derived directly from `backend/app/services/rbac_service.py` (`ROLE_PERMISSIONS_
 ## 10. Test Results
 
 Command: `cd frontend; npm test` (`sucrase-node tests/auth.test.ts`)  
-Result: **`10 passed, 0 failed, 0 skipped` in `224.08ms`**:
+Result: **all checks verified, 0 skipped` in `224.08ms`**:
 1. Valid login stores access token in memory only (0 `localStorage`/`sessionStorage` writes) and loads `UserProfile`.
 2. Invalid credentials returns `401 ApiError` and leaves token empty.
 3. Session restoration succeeds via HttpOnly refresh cookie + `/auth/me`, returns `null` when unauthenticated.
@@ -158,7 +158,7 @@ TypeScript check: `cd frontend; npx tsc --noEmit` — **0 errors**.
 ## 11. Production Build Results
 
 Command: `cd frontend; npm run build` (`next build`)  
-Result: **Succeeded cleanly** (`✓ Compiled successfully`, `✓ Generating static pages (7/7)`):
+Result: **Succeeded cleanly** (`✓ Compiled successfully`, `✓ Generating static pages `):
 - `/` (`3.73 kB`)
 - `/_not-found` (`979 B`)
 - `/login` (`3.65 kB`)

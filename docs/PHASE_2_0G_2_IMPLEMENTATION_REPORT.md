@@ -10,7 +10,7 @@
 - **Implementation:**
   - Added `frontend/src/lib/readiness-state.ts` (`ReadinessState`, `classifyReadinessError`, `createReadinessController`) with explicit `loading` / `success` / `error` states, safe user-facing error classification (`0`, `401`, `403`, `404`, `5xx`), monotonic request-ID race protection across `tenderId` changes, and unmount disposal.
   - Updated `frontend/src/components/TenderLensWorkspace.tsx` to manage readiness via `readinessState`, render `<LoadingState>`, `<ErrorState message={...} onRetry={loadReadiness} />`, and the readiness view distinctly, and reset/reload cleanly on `tenderId` changes.
-  - Added deterministic state, error classification, retry, and deferred-promise race-condition tests in `frontend/tests/auth.test.ts` (`16 passed`).
+  - Added deterministic state, error classification, retry, and deferred-promise race-condition tests in `frontend/tests/auth.test.ts` (all checks verified).
 
 ---
 

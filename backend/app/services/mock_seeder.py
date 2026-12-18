@@ -1,6 +1,6 @@
 """Mock Government Source Data Seeder.
 
-Phase 6.2 — SIH26100 Mock Integrated Verification Foundation.
+Phase 6.2 — Mock Integrated Verification Foundation.
 Loads deterministic synthetic datasets into isolated PostgreSQL / database tables:
 - mock_gstn_records (~1,000 records)
 - mock_udyam_records (~1,000 records)
@@ -173,7 +173,7 @@ async def main():
     """CLI execution for mock data seeding."""
     logging.basicConfig(level=logging.INFO)
     print("=" * 60)
-    print("SIH 2026 — SEEDING MOCK INTEGRATED VERIFICATION SOURCES")
+    print("BidGuard AI — SEEDING MOCK INTEGRATED VERIFICATION SOURCES")
     print("=" * 60)
 
     # Initialize tables

@@ -2,7 +2,7 @@
 set -e
 
 echo "=================================================================="
-echo "SIH26100 GeM Compliance Platform — Production Backend Startup"
+echo "BidGuard AI GeM Compliance Platform — Production Backend Startup"
 echo "=================================================================="
 
 echo "==> Verifying database runtime..."

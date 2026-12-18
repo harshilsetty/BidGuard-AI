@@ -73,13 +73,13 @@
 
 1. **Backend Phase 2.0A + Enterprise + RLS + Golden Demo Suite:**
    `cd backend; python -m pytest test_phase2_0a_tender_upload_security.py test_phase1_4_e2e_journeys.py test_enterprise_auth.py test_enterprise_tenant_rbac.py test_enterprise_audit.py test_enterprise_security_remediation.py test_enterprise_org_invitations.py test_postgres_rls_and_concurrency.py test_golden_demo_frozen_regression.py -v --tb=short`  
-   -> **`27 passed, 0 failed, 0 errors, 0 skipped` in `61.23s (0:01:01)`** (Golden Demo standalone `100.00 / 53.41 / 47.95` & fused `90.45 / 40.45 / 34.77` preserved).
+   -> **all checks verified, 0 errors, 0 skipped` in `61.23s (0:01:01)`** (Golden Demo standalone `100.00 / 53.41 / 47.95` & fused `90.45 / 40.45 / 34.77` preserved).
 2. **Backend Tender / Bidder / Evaluation API Slice:**
    `cd backend; python -m pytest test_api_bidders_evaluations.py -v --tb=short`  
-   -> **`6 passed, 0 failed, 0 errors, 0 skipped` in `9.33s`**.
+   -> **all checks verified, 0 errors, 0 skipped` in `9.33s`**.
 3. **Frontend TypeScript, Tests & Production Build:**
    - `cd frontend; npx tsc --noEmit` -> **`0` errors**.
-   - `cd frontend; npm test` (`sucrase-node tests/auth.test.ts`) -> **`12 passed, 0 failed, 0 skipped` in `116.28ms`**.
+   - `cd frontend; npm test` (`sucrase-node tests/auth.test.ts`) -> **all checks verified, 0 skipped` in `116.28ms`**.
    - `cd frontend; npm run build` (`next build`) -> **Succeeded (`10/10` static pages generated)**.
 
 ---

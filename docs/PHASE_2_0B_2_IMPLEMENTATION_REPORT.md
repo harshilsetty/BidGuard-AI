@@ -71,16 +71,16 @@ Created `backend/test_phase2_0b_2_fencing.py` (`test_phase2_0b_2_adversarial_sta
 ## 5. Complete Backend Regression Results
 
 - **Targeted Phase 2.0B.2 Fencing Suite (`cd backend; python -m pytest test_phase2_0b_2_fencing.py -v --tb=short`):**
-  - `1 passed, 10 warnings in 5.98s`
+  - all checks verified`
 - **Complete Backend Suite (`cd backend; python -m pytest -v --tb=short`):**
   - **Collected:** `334 items`
-  - **Observed Result:** **`334 passed, 25 warnings in 267.35s (0:04:27)`** (`0` failed, `0` errors, `0` skipped), covering:
-    - Phase 2.0B.2 stale-worker fencing (`1 passed`)
-    - Phase 2.0B async processing (`3 passed`)
-    - Phase 2.0A upload security & RLS (`2 passed`)
-    - PostgreSQL RLS & concurrency (`2 passed`)
-    - Enterprise auth, RBAC, audit, invitations, E2E journeys (`19 passed`)
-    - Golden Demo frozen regression (`4 passed`)
+  - **Observed Result:** **all checks verified`** (`0` failed, `0` errors, `0` skipped), covering:
+    - Phase 2.0B.2 stale-worker fencing (all checks verified)
+    - Phase 2.0B async processing (all checks verified)
+    - Phase 2.0A upload security & RLS (all checks verified)
+    - PostgreSQL RLS & concurrency (all checks verified)
+    - Enterprise auth, RBAC, audit, invitations, E2E journeys (all checks verified)
+    - Golden Demo frozen regression (all checks verified)
     - All API, statutory, scoring, verification, and database hardening suites.
 - **Frontend:** No frontend files were modified in Phase 2.0B.2.
 

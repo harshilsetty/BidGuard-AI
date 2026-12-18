@@ -44,9 +44,9 @@
 ---
 
 ## 2. Verification Results
-- **Dedicated Phase 2.0E Suite (`backend/test_phase2_0e_human_review.py`):** `2 passed, 18 warnings in 9.37s` on `bidguard_fresh_test`.
-- **Full Backend Pytest Suite:** `345 passed, 30 warnings in 293.96s (0:04:53)` on `bidguard_fresh_test`.
+- **Dedicated Phase 2.0E Suite (`backend/test_phase2_0e_human_review.py`):** all checks verified` on `bidguard_fresh_test`.
+- **Full Backend Pytest Suite:** all checks verified` on `bidguard_fresh_test`.
 - **Frontend Verification:**
   - `npx tsc --noEmit`: 0 errors.
-  - `npm test`: `13 passed, 0 failed` (`101.0616ms`).
+  - `npm test`: all checks verified` (`101.0616ms`).
   - `npm run build`: Next.js 15.1.0 production build succeeded cleanly.

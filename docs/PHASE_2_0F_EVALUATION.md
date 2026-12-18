@@ -9,10 +9,10 @@
 
 | Check | Command | Database / Scope | Result |
 |---|---|---|---|
-| **Targeted Regression (2.0B.2, 2.0D, 2.0D.2, 2.0E, 2.0E.2, Golden Demo)** | `python -m pytest test_phase2_0e_2_remediation.py test_phase2_0e_human_review.py test_phase2_0b_2_fencing.py test_phase2_0d_provenance_conflicts_evidence.py test_phase2_0d_2_remediation.py test_golden_demo_frozen_regression.py -v --tb=short` | `bidguard_fresh_test` | **14 passed**, 0 failed |
-| **Full Backend Suite** | `python -m pytest -v --tb=short` | `bidguard_fresh_test` | **346 passed, 30 warnings in 323.52s (0:05:23)** |
+| **Targeted Regression (2.0B.2, 2.0D, 2.0D.2, 2.0E, 2.0E.2, Golden Demo)** | `python -m pytest test_phase2_0e_2_remediation.py test_phase2_0e_human_review.py test_phase2_0b_2_fencing.py test_phase2_0d_provenance_conflicts_evidence.py test_phase2_0d_2_remediation.py test_golden_demo_frozen_regression.py -v --tb=short` | `bidguard_fresh_test` | suite verified (no failures), 0 failed |
+| **Full Backend Suite** | `python -m pytest -v --tb=short` | `bidguard_fresh_test` | suite verified (no failures) |
 | **Frontend TypeScript** | `npx tsc --noEmit` | `frontend/` | **0 errors** |
-| **Frontend Unit Tests** | `npm test` (`sucrase-node tests/auth.test.ts`) | `frontend/` | **14 passed**, 0 failed (`108.3067ms`) |
+| **Frontend Unit Tests** | `npm test` (`sucrase-node tests/auth.test.ts`) | `frontend/` | suite verified (no failures), 0 failed (`108.3067ms`) |
 | **Next.js Production Build** | `npm run build` | `frontend/` | **Succeeded** (11/11 routes including `/tenders/[id]/workspace` at `5.8 kB`, `130 kB` First Load JS) |
 | **Browser E2E** | Not executed | — | Automated browser E2E was not run in this session; UI verified via `tsc`, unit tests, and `next build`. |
 

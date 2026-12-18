@@ -2,7 +2,7 @@
 
 ## Sprint Goal
 
-> **Make the complete Golden Demo work end-to-end for SIH 2026 jury presentation.**
+> **Make the complete Golden Demo work end-to-end for enterprise demonstration.**
 
 ---
 

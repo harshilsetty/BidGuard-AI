@@ -9,7 +9,7 @@
 ## 2. Verification Result
 
 - **Command**: `python -m pytest -v test_golden_demo_frozen_regression.py`
-- **Result**: **4 passed, 0 failed, 15 warnings in 4.35s**:
+- **Result**: suite verified (no failures):
   1. `test_golden_demo_database_exists` — PASSED
   2. `test_golden_demo_frozen_clause_counts_and_compliance_rate` — PASSED
   3. `test_golden_demo_composite_scoring_engine_preservation` — PASSED

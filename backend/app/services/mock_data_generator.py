@@ -1,6 +1,6 @@
 """Deterministic Synthetic Government Dataset Generator.
 
-Phase 6.2 — SIH26100 Mock Integrated Verification Foundation.
+Phase 6.2 — Mock Integrated Verification Foundation.
 Generates exactly 1,000 deterministic records for each of the 5 sources:
 1. GSTN (~1,000)
 2. Udyam (~1,000)

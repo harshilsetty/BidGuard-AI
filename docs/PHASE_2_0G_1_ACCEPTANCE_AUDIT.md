@@ -9,9 +9,9 @@
 
 ## 1. Executive Summary
 - **P0 / P1 Findings:** **None (0).**
-- **Core Calculations ([PHASE_2_0G_1_CALCULATION_AUDIT.md](file:///c:/Users/HARSHIL%20SOMISETTY/HS/Education/LPU/Academics/SEM%205/CSE%20472%20DEEP%20LEARNING%20FOR%20NATURAL%20LANGUAGE/CA%202/Project/docs/PHASE_2_0G_1_CALCULATION_AUDIT.md)):** Independently verified via runtime probes (`1/4` failed/partial pages = `25.0%` `REQUIRES_ATTENTION`; `SUPERSEDED` excluded; `SUGGESTED` evidence = `0.0%`; duplicate evidence deduplicated; `SOURCE_CHANGED` excluded from reviewed completion; `7` bounded SQL queries; zero DB mutations).
-- **Authorization & RLS ([PHASE_2_0G_1_AUTHORIZATION_AUDIT.md](file:///c:/Users/HARSHIL%20SOMISETTY/HS/Education/LPU/Academics/SEM%205/CSE%20472%20DEEP%20LEARNING%20FOR%20NATURAL%20LANGUAGE/CA%202/Project/docs/PHASE_2_0G_1_AUTHORIZATION_AUDIT.md)):** `401` anonymous, `403` missing `tender:read` / deactivated member, `404` cross-tenant, and `bidguard_app` RLS isolation (`0` cross-tenant docs vs `1` same-tenant doc) verified.
-- **Regression & Golden Demo ([PHASE_2_0G_1_REGRESSION_RESULTS.md](file:///c:/Users/HARSHIL%20SOMISETTY/HS/Education/LPU/Academics/SEM%205/CSE%20472%20DEEP%20LEARNING%20FOR%20NATURAL%20LANGUAGE/CA%202/Project/docs/PHASE_2_0G_1_REGRESSION_RESULTS.md)):** `16 passed` targeted suite, `348 passed` full backend suite, `15 passed` frontend tests, `0` TypeScript errors, Next.js build succeeded, Golden Demo unchanged.
+- **Core Calculations ([PHASE_2_0G_1_CALCULATION_AUDIT.md](PHASE_2_0G_1_CALCULATION_AUDIT.md)):** Independently verified via runtime probes (`1/4` failed/partial pages = `25.0%` `REQUIRES_ATTENTION`; `SUPERSEDED` excluded; `SUGGESTED` evidence = `0.0%`; duplicate evidence deduplicated; `SOURCE_CHANGED` excluded from reviewed completion; `7` bounded SQL queries; zero DB mutations).
+- **Authorization & RLS ([PHASE_2_0G_1_AUTHORIZATION_AUDIT.md](PHASE_2_0G_1_AUTHORIZATION_AUDIT.md)):** `401` anonymous, `403` missing `tender:read` / deactivated member, `404` cross-tenant, and `bidguard_app` RLS isolation (`0` cross-tenant docs vs `1` same-tenant doc) verified.
+- **Regression & Golden Demo ([PHASE_2_0G_1_REGRESSION_RESULTS.md](PHASE_2_0G_1_REGRESSION_RESULTS.md)):** all checks verified targeted suite, all checks verified full backend suite, all checks verified frontend tests, `0` TypeScript errors, Next.js build succeeded, Golden Demo unchanged.
 
 ---
 

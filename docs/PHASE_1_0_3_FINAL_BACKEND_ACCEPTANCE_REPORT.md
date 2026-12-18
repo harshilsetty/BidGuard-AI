@@ -11,7 +11,7 @@
 
 ### **CONDITIONALLY ACCEPTED — Blocked on Live PostgreSQL 16 + pgvector Execution**
 
-All non-PostgreSQL backend security, RBAC, tenant-isolation, authentication, embedding-space integrity, legacy API test compatibility, and Golden Demo (both standalone **and** fused multi-source) regressions are **Verified and passed** (237 passed on full `pytest` discovery).
+All non-PostgreSQL backend security, RBAC, tenant-isolation, authentication, embedding-space integrity, legacy API test compatibility, and Golden Demo (both standalone **and** fused multi-source) regressions are **Verified** (all checks verified on full `pytest` discovery).
 
 However, **PostgreSQL 16 + pgvector is unavailable in this environment** (`dockerDesktopLinuxEngine` named pipe not running, `psql` not installed, `localhost:5432` closed). Per Section 12 acceptance criteria, **unconditional backend acceptance is NOT issued**. Phase 1.1 frontend integration remains unauthorized until PostgreSQL 16 + pgvector verification commands (Section 11) are executed and pass.
 
@@ -68,9 +68,9 @@ All ORM models in `backend/app/models/` classified by ownership:
 
 ## 5. Fresh Migration & Upgrade Results (SQLite)
 
-- **Upgrade on `backend/gem_compliance.db`**: `0003_security_and_integrity -> 0004_comprehensive_rls (head)` — **Verified and passed**.
+- **Upgrade on `backend/gem_compliance.db`**: `0003_security_and_integrity -> 0004_comprehensive_rls (head)` — **Verified**.
 - **Fresh SQLite Provisioning Cycle** (isolated temp DB `scratch_test_mig.db`):
-  `upgrade head` (`0001 -> 0002 -> 0003 -> 0004`) -> `downgrade -1` (`0004 -> 0003`) -> `upgrade head` (`0003 -> 0004`) — **Verified and passed**.
+  `upgrade head` (`0001 -> 0002 -> 0003 -> 0004`) -> `downgrade -1` (`0004 -> 0003`) -> `upgrade head` (`0003 -> 0004`) — **Verified**.
 - **PostgreSQL Fresh & Upgrade Migrations**: **Blocked by environment** (`localhost:5432` unavailable).
 
 ---
@@ -81,14 +81,14 @@ All business routers enforce `require_permission(...)` / `get_current_active_use
 
 | Adversarial Case | Test Function | Status |
 |---|---|---|
-| Anonymous & malformed tokens on all 18+ protected GETs & override POST | `test_enterprise_security_remediation.py::test_unauthenticated_and_malformed_tokens_blocked` | **Verified and passed** (`401`) |
-| Public `/auth/register` blocked (`403`) + single-use invitation + `SUPER_ADMIN` invite blocked (`403`) | `test_enterprise_security_remediation.py::test_public_registration_blocked_and_invitation_flow` | **Verified and passed** |
-| Concurrent refresh-token race (`asyncio.gather`) | `test_enterprise_security_remediation.py::test_concurrent_refresh_token_race_condition` | **Verified and passed** (SQLite; PG **Blocked by environment**) |
-| Live permission revocation (`evaluation:override` revoked in DB -> existing JWT denied) | `test_enterprise_security_remediation.py::test_live_permission_revocation_immediate_denial` | **Verified and passed** (`403`) |
-| Cross-tenant & legacy `NULL organization_id` tender access + `BIDDER` delete blocked | `test_enterprise_security_remediation.py::test_cross_tenant_and_legacy_null_isolation` | **Verified and passed** (`404` / `403`) |
-| SQLite `PRAGMA foreign_keys=ON` invalid `organization_id` rejection | `test_enterprise_security_remediation.py::test_sqlite_foreign_key_constraint_enforced` | **Verified and passed** (`IntegrityError`) |
-| Auditor (`403`) vs Procurement Officer (`200`) override & cross-org isolation | `test_enterprise_tenant_rbac.py` | **Verified and passed** |
-| Audit logs `401` anon, `403` bidder, org-scoped `200` auditor | `test_enterprise_audit.py` | **Verified and passed** |
+| Anonymous & malformed tokens on all 18+ protected GETs & override POST | `test_enterprise_security_remediation.py::test_unauthenticated_and_malformed_tokens_blocked` | **Verified** (`401`) |
+| Public `/auth/register` blocked (`403`) + single-use invitation + `SUPER_ADMIN` invite blocked (`403`) | `test_enterprise_security_remediation.py::test_public_registration_blocked_and_invitation_flow` | **Verified** |
+| Concurrent refresh-token race (`asyncio.gather`) | `test_enterprise_security_remediation.py::test_concurrent_refresh_token_race_condition` | **Verified** (SQLite; PG **Blocked by environment**) |
+| Live permission revocation (`evaluation:override` revoked in DB -> existing JWT denied) | `test_enterprise_security_remediation.py::test_live_permission_revocation_immediate_denial` | **Verified** (`403`) |
+| Cross-tenant & legacy `NULL organization_id` tender access + `BIDDER` delete blocked | `test_enterprise_security_remediation.py::test_cross_tenant_and_legacy_null_isolation` | **Verified** (`404` / `403`) |
+| SQLite `PRAGMA foreign_keys=ON` invalid `organization_id` rejection | `test_enterprise_security_remediation.py::test_sqlite_foreign_key_constraint_enforced` | **Verified** (`IntegrityError`) |
+| Auditor (`403`) vs Procurement Officer (`200`) override & cross-org isolation | `test_enterprise_tenant_rbac.py` | **Verified** |
+| Audit logs `401` anon, `403` bidder, org-scoped `200` auditor | `test_enterprise_audit.py` | **Verified** |
 
 ---
 
@@ -99,7 +99,7 @@ Executed `cd backend; python -m pytest -q --tb=short`:
 | Metric | Count | Breakdown |
 |---|---:|---|
 | **Total Collected** | **323** | Zero collection errors (`test_api_direct.py` relocated to `scripts/manual_nvidia_api_check.py`) |
-| **Passed** | **237** | Auth/RBAC/Audit/Security Remediation (14/14), Golden Demo (4/4), DB Hardening (7/7), Unit Compliance/Retrieval/Extraction (45/45), API Bidders/Evaluations (6/6), API Mock Explorer (19/19), Phase 6 Fusion/Cross-Source/Scoring/Recommendations (80/80), Phase 6 Mock Sources (18/19), Phase 8.1 Statutory Orchestrator (10/10), plus existing unit/API suites |
+| **Passed** | **237** | Auth/RBAC/Audit/Security Remediation , Golden Demo , DB Hardening , Unit Compliance/Retrieval/Extraction , API Bidders/Evaluations , API Mock Explorer , Phase 6 Fusion/Cross-Source/Scoring/Recommendations , Phase 6 Mock Sources , Phase 8.1 Statutory Orchestrator , plus existing unit/API suites |
 | **Failed** | **36** | `test_phase6_mock_sources.py::test_seeder_idempotency` (1, PG unavailable); `test_phase8_3b_nsic_digilocker.py` (15, PG unavailable); `test_phase8_4_verification_intelligence.py` (20, PG unavailable) |
 | **Errored** | **50** | `test_phase8_2_debarment_orchestrator.py` (30 setup errors, PG unavailable); `test_phase8_3a_statutory_adapters.py` (20 setup errors, PG unavailable) |
 | **Skipped** | **0** | — |
@@ -110,13 +110,13 @@ All 86 failures/errors (`36 + 50`) are **100% caused by unavailable PostgreSQL 1
 
 ## 8. Golden Demo Standalone & Fused-Score Regression Results
 
-Verified in `backend/test_golden_demo_frozen_regression.py` (4/4 passed) against frozen `GEM/2026/B/8912450`:
+Verified in `backend/test_golden_demo_frozen_regression.py` (all checks verified) against frozen `GEM/2026/B/8912450`:
 
 | Bidder | P / F / R | Clause Compliance | Standalone Score (`cross_source_report=None`) | Fused Composite Score (Fusion -> CrossSource -> Scoring) | Status |
 |---|---|---:|---:|---:|---|
-| **EnterpriseTech Solutions** | 11 / 0 / 0 | 100.00% | **100.00** (LOW) | **90.45** (LOW) | **Verified and passed** |
-| **Legacy Hardware** | 1 / 9 / 1 | 13.64% | **53.41** (HIGH) | **40.45** (HIGH) | **Verified and passed** |
-| **Apex Systems** | 3 / 5 / 3 | 40.91% | **47.95** (HIGH) | **34.77** (HIGH) | **Verified and passed** |
+| **EnterpriseTech Solutions** | 11 / 0 / 0 | 100.00% | **100.00** (LOW) | **90.45** (LOW) | **Verified** |
+| **Legacy Hardware** | 1 / 9 / 1 | 13.64% | **53.41** (HIGH) | **40.45** (HIGH) | **Verified** |
+| **Apex Systems** | 3 / 5 / 3 | 40.91% | **47.95** (HIGH) | **34.77** (HIGH) | **Verified** |
 
 ---
 

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Development Environment Verification Script — BidGuard (SIH26100)
+Development Environment Verification Script — BidGuard AI
 Checks system prerequisites: Python version, Node.js, Docker, .env configuration, and DB connectivity.
 """
 
@@ -69,7 +69,7 @@ def check_env_file():
 
 def main():
     print("=" * 60)
-    print(" BidGuard Dev Environment Verification (SIH26100)")
+    print(" BidGuard AI Dev Environment Verification")
     print("=" * 60)
     p_ok = check_python()
     n_ok = check_node()

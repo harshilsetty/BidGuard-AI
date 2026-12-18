@@ -36,5 +36,5 @@
 ---
 
 ## 3. Known Limitations & Remaining Risks
-- Frontend assignment UI was verified via TypeScript (`0` errors), unit tests (`13 passed`), and Next.js production build; interactive browser E2E testing of `TenderReviewWorkspace.tsx` was not executed.
+- Frontend assignment UI was verified via TypeScript (`0` errors), unit tests (all checks verified), and Next.js production build; interactive browser E2E testing of `TenderReviewWorkspace.tsx` was not executed.
 - All changes remain uncommitted in the working tree awaiting Phase 2.0E.3 independent acceptance audit.

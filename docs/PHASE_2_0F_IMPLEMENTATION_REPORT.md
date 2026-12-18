@@ -12,13 +12,13 @@
 - **New Route:** `frontend/src/app/tenders/[id]/workspace/page.tsx` (protected in `frontend/src/lib/rbac.ts` under `tender:read`).
 - **Reused Components:** `TenderDocumentsPanel`, `TenderRequirementsPanel`, `TenderConflictsPanel`, `TenderReviewWorkspace`, and `WorkspacePrimitives`.
 - **Navigation Integration:** Added `"Open Unified TenderLens Workspace"` link in `frontend/src/app/tenders/[id]/clauses/page.tsx` while preserving existing `/tenders/[id]/clauses` functionality.
-- **Tests:** Added Phase 2.0F workspace route RBAC and API integration test in `frontend/tests/auth.test.ts` (`14 passed`).
+- **Tests:** Added Phase 2.0F workspace route RBAC and API integration test in `frontend/tests/auth.test.ts` (all checks verified).
 
 ---
 
 ## 2. Verification & Golden Demo
-- **Full Backend Suite (`bidguard_fresh_test`):** `346 passed, 30 warnings in 323.52s (0:05:23)` (including Golden Demo frozen regression).
-- **Frontend:** `npx tsc --noEmit` (0 errors), `npm test` (`14 passed`), `npm run build` (Next.js 15.1.0 production build succeeded).
+- **Full Backend Suite (`bidguard_fresh_test`):** all checks verified` (including Golden Demo frozen regression).
+- **Frontend:** `npx tsc --noEmit` (0 errors), `npm test` (all checks verified), `npm run build` (Next.js 15.1.0 production build succeeded).
 
 ---
 

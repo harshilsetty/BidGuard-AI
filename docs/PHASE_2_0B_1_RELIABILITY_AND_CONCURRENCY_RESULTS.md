@@ -41,13 +41,13 @@ Command (`backend/`):
 ```powershell
 python -m pytest test_phase2_0b_async_processing.py test_phase2_0a_tender_upload_security.py test_phase1_4_e2e_journeys.py test_enterprise_auth.py test_enterprise_tenant_rbac.py test_enterprise_audit.py test_enterprise_security_remediation.py test_enterprise_org_invitations.py test_postgres_rls_and_concurrency.py test_golden_demo_frozen_regression.py test_api_bidders_evaluations.py -v --tb=short
 ```
-- **Observed Result:** `36 passed, 25 warnings in 63.83s (0:01:03)` (`0` failed, `0` skipped):
-  - Phase 2.0B (`test_phase2_0b_async_processing.py`): `3 passed`
-  - Phase 2.0A (`test_phase2_0a_tender_upload_security.py`): `2 passed`
-  - PostgreSQL RLS & Concurrency (`test_postgres_rls_and_concurrency.py`): `2 passed`
-  - Auth / RBAC / Audit / Invitations / E2E (`test_phase1_4_e2e_journeys.py`, `test_enterprise_*.py`): `19 passed`
-  - Golden Demo Frozen Regression (`test_golden_demo_frozen_regression.py`): `4 passed`
-  - Bidders & Evaluations API (`test_api_bidders_evaluations.py`): `6 passed`
+- **Observed Result:** all checks verified` (`0` failed, `0` skipped):
+  - Phase 2.0B (`test_phase2_0b_async_processing.py`): all checks verified
+  - Phase 2.0A (`test_phase2_0a_tender_upload_security.py`): all checks verified
+  - PostgreSQL RLS & Concurrency (`test_postgres_rls_and_concurrency.py`): all checks verified
+  - Auth / RBAC / Audit / Invitations / E2E (`test_phase1_4_e2e_journeys.py`, `test_enterprise_*.py`): all checks verified
+  - Golden Demo Frozen Regression (`test_golden_demo_frozen_regression.py`): all checks verified
+  - Bidders & Evaluations API (`test_api_bidders_evaluations.py`): all checks verified
 
 ### 3.2 Complete Backend Test Suite
 Command (`backend/`):
@@ -55,7 +55,7 @@ Command (`backend/`):
 python -m pytest -v --tb=short
 ```
 - **Collected:** `333 items`
-- **Observed Result:** `333 passed, 25 warnings in 239.60s (0:03:59)` (`0` failed, `0` errors, `0` skipped).
+- **Observed Result:** all checks verified` (`0` failed, `0` errors, `0` skipped).
 
 ---
 

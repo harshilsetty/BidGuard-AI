@@ -1,6 +1,6 @@
 """Verification Intelligence Service.
 
-Phase 8.4 — SIH26100 Verification Intelligence & Officer Risk View.
+Phase 8.4 — Verification Intelligence & Officer Risk View.
 Aggregates statutory verification facts, temporal provenance, cross-source contradictions,
 debarment state, and compliance evaluations into deterministic, officer-facing intelligence.
 

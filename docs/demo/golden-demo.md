@@ -1,7 +1,7 @@
-# SIH26100 Golden Demo Scenario: 10-Step Procurement Verification
+# Golden Demo Scenario: 10-Step Procurement Verification
 
 **Target Evaluation Time**: 3 to 4 Minutes  
-**Primary Evaluators**: SIH Evaluators, Ministry of Commerce & Industry / GeM Jury  
+**Primary Evaluators**: Ministry of Commerce & Industry / GeM Jury  
 **Offline Capability**: 100% executable using offline synthetic fixtures in `data/sample/` even if external LLM APIs are offline.
 
 ---

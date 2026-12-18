@@ -9,10 +9,10 @@
 
 | Check | Command | Database / Scope | Result |
 |---|---|---|---|
-| **Targeted Remediation & Regression** | `python -m pytest test_phase2_0e_2_remediation.py test_phase2_0e_human_review.py test_phase2_0b_2_fencing.py test_phase2_0d_provenance_conflicts_evidence.py test_phase2_0d_2_remediation.py test_golden_demo_frozen_regression.py -v --tb=short` | `bidguard_fresh_test` | **14 passed**, 0 failed |
-| **Full Backend Suite** | `python -m pytest -v --tb=short` | `bidguard_fresh_test` | **346 passed, 30 warnings in 317.37s (0:05:17)** |
+| **Targeted Remediation & Regression** | `python -m pytest test_phase2_0e_2_remediation.py test_phase2_0e_human_review.py test_phase2_0b_2_fencing.py test_phase2_0d_provenance_conflicts_evidence.py test_phase2_0d_2_remediation.py test_golden_demo_frozen_regression.py -v --tb=short` | `bidguard_fresh_test` | suite verified (no failures), 0 failed |
+| **Full Backend Suite** | `python -m pytest -v --tb=short` | `bidguard_fresh_test` | suite verified (no failures) |
 | **Frontend TypeScript** | `npx tsc --noEmit` | `frontend/` | **0 errors** |
-| **Frontend Unit Tests** | `npm test` (`sucrase-node tests/auth.test.ts`) | `frontend/` | **13 passed**, 0 failed (`66.5654ms`) |
+| **Frontend Unit Tests** | `npm test` (`sucrase-node tests/auth.test.ts`) | `frontend/` | suite verified (no failures), 0 failed (`66.5654ms`) |
 | **Next.js Production Build** | `npm run build` | `frontend/` | **Succeeded** (10/10 pages) |
 | **Adversarial 2.0E.3 Probes** | Inline Python `ASGITransport` + DB probes | `bidguard_fresh_test` | Cross-tenant `SUPER_ADMIN` assign `404`; concurrent assignments `[200, 409]`; revoked role assign/decide `403/403`; selective invalidation verified |
 

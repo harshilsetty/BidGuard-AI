@@ -33,7 +33,7 @@
 - **Test Isolation (`backend/conftest.py`, `.github/workflows/ci.yml`):**
   - `backend/conftest.py` (`pytest_configure`) verifies `DATABASE_URL` and refuses to run `pytest` against live dev `gem_compliance` unless `ALLOW_LIVE_DEV_DB_TESTS=1` is explicitly set.
   - `.github/workflows/ci.yml` targets `bidguard_fresh_test` for backend pytest runs.
-- **New Regression Suite (`backend/test_phase2_0d_2_remediation.py`, `3 passed in 5.71s`):**
+- **New Regression Suite (`backend/test_phase2_0d_2_remediation.py`, all checks verified in 5.71s`):**
   - Direct `UPDATE`, direct `DELETE`, and indirect `DELETE FROM users` cascade rejected under `bidguard_app`; historical `audit_logs` unchanged.
   - Member removal revokes access, preserves `audit_logs.user_id`, and handles repeated removal safely.
   - Human decisions (`CONFIRMED`/`REJECTED` evidence mappings, `DISMISSED` conflicts) preserved across re-runs; `NEEDS_REVIEW` mapping and `SOURCE_CHANGED` provenance verified.
@@ -42,8 +42,8 @@
 
 ## 4. Complete Verification Summary
 
-- **Backend Complete Suite (`bidguard_fresh_test`, `python -m pytest -v --tb=short`):** **`343 passed, 29 warnings in 303.22s (0:05:03)`** (`0` failed, `0` errors, `0` skipped), including Golden Demo (`4/4` passed, unchanged).
-- **Frontend (`npx tsc --noEmit; npm test; npm run build`):** `0` TS errors, `13 passed` (`112.9745ms`), `next build` (`10/10` static pages).
+- **Backend Complete Suite (`bidguard_fresh_test`, `python -m pytest -v --tb=short`):** **all checks verified`** (`0` failed, `0` errors, `0` skipped), including Golden Demo (all checks verified, unchanged).
+- **Frontend (`npx tsc --noEmit; npm test; npm run build`):** `0` TS errors, all checks verified (`112.9745ms`), `next build` (`10/10` static pages).
 
 ---
 

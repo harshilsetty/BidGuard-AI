@@ -1,4 +1,4 @@
-# Frontend Integration Contract — BidGuard (SIH26100)
+# Frontend Integration Contract — BidGuard AI
 
 **Framework**: Next.js 15 (App Router) + TypeScript + Tailwind CSS  
 **Target Module**: `frontend/src/` consuming `backend/app/api/v1/`  

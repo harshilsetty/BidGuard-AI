@@ -1,6 +1,6 @@
 # AI Engine → Backend Contract Specification
 
-**Document Version**: 1.0.0 (Frozen for SIH MVP)  
+**Document Version**: 1.0.0 (v1.0 Baseline)  
 **Primary AI Provider**: Google Gemini API (`gemini-1.5-flash`)  
 **Target Module**: `ai-engine/` ➔ `backend/app/services/`  
 

@@ -1,4 +1,4 @@
-# Database Schema Contract — BidGuard (SIH26100)
+# Database Schema Contract — BidGuard AI
 
 **Engine**: PostgreSQL 16 (with `pgvector` extension)  
 **ORM**: SQLAlchemy 2.0 (asyncpg)  

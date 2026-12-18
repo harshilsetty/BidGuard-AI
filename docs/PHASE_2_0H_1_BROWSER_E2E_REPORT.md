@@ -8,7 +8,7 @@
 - **Console Errors**: `0` (`[]`)
 - **Unexpected Server 5xx Responses**: `0` (`[]`, excluding the intentional CDP `Fetch.fulfillRequest` `500` simulation in Journey 9).
 
-## 2. Journey Results (11 / 11 Passed)
+## 2. Journey Results (all checks verified)
 
 | Journey | Scope | Result | Observed Evidence |
 | :--- | :--- | :--- | :--- |

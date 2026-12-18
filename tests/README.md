@@ -1,4 +1,4 @@
-# Testing Strategy — BidGuard (SIH26100)
+# Testing Strategy — BidGuard AI
 
 Reliability and deterministic verification are core requirements for BidGuard. This directory contains end-to-end integration tests and test execution coordination.
 

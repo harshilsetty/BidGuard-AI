@@ -1,5 +1,5 @@
 # ==============================================================================
-# Docker Compose — SIH26100 BidGuard Platform
+# Docker Compose — BidGuard AI Platform
 # Complete multi-container development environment:
 # - PostgreSQL 16 with pgvector extension
 # - ChromaDB Vector Database

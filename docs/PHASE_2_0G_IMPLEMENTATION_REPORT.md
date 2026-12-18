@@ -17,6 +17,6 @@
 ---
 
 ## 2. Verification & Known Limitations
-- **Full Backend Suite (`bidguard_fresh_test`):** `348 passed, 30 warnings in 424.21s (0:07:04)` (including Golden Demo frozen regression).
-- **Frontend:** `npx tsc --noEmit` (0 errors), `npm test` (`15 passed`), `npm run build` (succeeded).
+- **Full Backend Suite (`bidguard_fresh_test`):** all checks verified` (including Golden Demo frozen regression).
+- **Frontend:** `npx tsc --noEmit` (0 errors), `npm test` (all checks verified), `npm run build` (succeeded).
 - **Known Limitations:** Interactive browser E2E automation was not executed in this session; all changes remain uncommitted in the working tree awaiting user sign-off before Phase 2.0H.

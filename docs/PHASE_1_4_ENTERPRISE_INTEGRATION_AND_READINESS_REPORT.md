@@ -71,7 +71,7 @@ All routes in `frontend/src/lib/rbac.ts` reconcile 1:1 with `docs/ROLE_PERMISSIO
 ## 7. Error Handling Review
 
 - Normalized HTTP `400`, `401`, `403`, `404`, `409`, `422`, `429`, `500`, malformed JSON, and network failures (`ApiError(0, ...)`) in `frontend/src/lib/api-client.ts`.
-- Verified in `frontend/tests/auth.test.ts` (`11/11` passed).
+- Verified in `frontend/tests/auth.test.ts` (all checks verified).
 
 ---
 
@@ -88,11 +88,11 @@ All routes in `frontend/src/lib/rbac.ts` reconcile 1:1 with `docs/ROLE_PERMISSIO
 
 ### Frontend
 - `cd frontend; npx tsc --noEmit` -> **0 errors**.
-- `cd frontend; npm test` (`sucrase-node tests/auth.test.ts`) -> **`11 passed, 0 failed, 0 skipped`** in `101.23ms`.
+- `cd frontend; npm test` (`sucrase-node tests/auth.test.ts`) -> **all checks verified, 0 skipped`** in `101.23ms`.
 
 ### Backend (Targeted Enterprise + E2E Journeys + RLS + Golden Demo)
 Command: `cd backend; python -m pytest test_phase1_4_e2e_journeys.py test_enterprise_auth.py test_enterprise_tenant_rbac.py test_enterprise_audit.py test_enterprise_security_remediation.py test_enterprise_org_invitations.py test_postgres_rls_and_concurrency.py test_golden_demo_frozen_regression.py -q --tb=short`  
-Result: **`25 passed, 0 failed, 0 errors, 0 skipped` in `45.52s`** (22 Pydantic/httpx deprecation warnings).  
+Result: **all checks verified, 0 errors, 0 skipped` in `45.52s`** (22 Pydantic/httpx deprecation warnings).  
 *(Full 326-test backend suite also passed cleanly in Phase 1.2; no shared backend runtime code was modified in Phase 1.4.)*
 
 ---
@@ -100,13 +100,13 @@ Result: **`25 passed, 0 failed, 0 errors, 0 skipped` in `45.52s`** (22 Pydantic/
 ## 10. Production Build Result
 
 Command: `cd frontend; npm run build` (`next build`)  
-Result: **Succeeded cleanly** (`✓ Compiled successfully`, `✓ Generating static pages (10/10)`).
+Result: **Succeeded cleanly** (`✓ Compiled successfully`, `✓ Generating static pages `).
 
 ---
 
 ## 11. Product Readiness Gap Register
 
-See [BIDGUARD_PRODUCT_READINESS_GAP_REGISTER.md](file:///c:/Users/HARSHIL%20SOMISETTY/HS/Education/LPU/Academics/SEM%205/CSE%20472%20DEEP%20LEARNING%20FOR%20NATURAL%20LANGUAGE/CA%202/Project/docs/BIDGUARD_PRODUCT_READINESS_GAP_REGISTER.md):
+See [BIDGUARD_PRODUCT_READINESS_GAP_REGISTER.md](BIDGUARD_PRODUCT_READINESS_GAP_REGISTER.md):
 - `0` P0 gaps.
 - `2` P1 gaps (`GAP-01`: upload filename sanitization & `MAX_UPLOAD_SIZE_MB` enforcement; `GAP-02`: synchronous LLM clause extraction in HTTP request).
 - `4` P2 gaps (email transport, dedicated bidder/super-admin portals, authenticated CSV blob export, `audit:export` endpoint).
@@ -116,7 +116,7 @@ See [BIDGUARD_PRODUCT_READINESS_GAP_REGISTER.md](file:///c:/Users/HARSHIL%20SOMI
 
 ## 12. TenderLens Readiness Assessment
 
-See [TENDERLENS_MODULE_READINESS_ASSESSMENT.md](file:///c:/Users/HARSHIL%20SOMISETTY/HS/Education/LPU/Academics/SEM%205/CSE%20472%20DEEP LEARNING%20FOR%20NATURAL%20LANGUAGE/CA%202/Project/docs/TENDERLENS_MODULE_READINESS_ASSESSMENT.md): **READY WITH LIMITATIONS** — Auth, RBAC, PostgreSQL RLS, pgvector provenance, and Golden Demo scoring are ready; close `GAP-01` and `GAP-02` at the start of Phase 2.0.
+See [TENDERLENS_MODULE_READINESS_ASSESSMENT.md](TENDERLENS_MODULE_READINESS_ASSESSMENT.md): **READY WITH LIMITATIONS** — Auth, RBAC, PostgreSQL RLS, pgvector provenance, and Golden Demo scoring are ready; close `GAP-01` and `GAP-02` at the start of Phase 2.0.
 
 ---
 

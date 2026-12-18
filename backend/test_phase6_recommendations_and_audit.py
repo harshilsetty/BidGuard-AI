@@ -1,4 +1,4 @@
-"""Automated Test Suite for SIH 2026 Phase 6.5:
+"""Automated Test Suite for Phase 6.5:
 AI Recommendation + Explainable Officer Review + Persistent Audit Record.
 
 Proves:

@@ -1,4 +1,4 @@
-# SIH26100 Team Guide
+# Team Guide
 
 ## Mission
 

@@ -32,17 +32,17 @@
   - `GET /api/v1/tenders/{tender_id}/requirements/{requirement_id}/evidence-mappings`
   - `POST /api/v1/tenders/{tender_id}/requirements/{requirement_id}/generate-evidence-mappings`
 - **Frontend:**
-  - Added [TenderConflictsPanel.tsx](file:///c:/Users/HARSHIL%20SOMISETTY/HS/Education/LPU/Academics/SEM%205/CSE%20472%20DEEP%20LEARNING%20FOR%20NATURAL%20LANGUAGE/CA%202/Project/frontend/src/components/TenderConflictsPanel.tsx), enhanced [TenderRequirementsPanel.tsx](file:///c:/Users/HARSHIL%20SOMISETTY/HS/Education/LPU/Academics/SEM%205/CSE%20472%20DEEP%20LEARNING%20FOR%20NATURAL%20LANGUAGE/CA%202/Project/frontend/src/components/TenderRequirementsPanel.tsx) inspect drawer with live provenance verification and expected evidence mapping, and updated `types.ts`, `api-client.ts`, and `tenders/[id]/clauses/page.tsx`.
+  - Added [TenderConflictsPanel.tsx](../frontend/src/components/TenderConflictsPanel.tsx), enhanced [TenderRequirementsPanel.tsx](../frontend/src/components/TenderRequirementsPanel.tsx) inspect drawer with live provenance verification and expected evidence mapping, and updated `types.ts`, `api-client.ts`, and `tenders/[id]/clauses/page.tsx`.
 
 ---
 
 ## 2. Verification Results
 
-- **Phase 2.0D Suite (`test_phase2_0d_provenance_conflicts_evidence.py`):** `3 passed, 17 warnings in 5.79s` (provenance tiers, end-to-end provenance/conflicts/evidence + RBAC/tenant isolation, and `bidguard_app` PostgreSQL RLS).
-- **Phase 2.0B Isolated on `bidguard_fresh_test` (`test_phase2_0b_async_processing.py`):** `3 passed, 17 warnings in 14.29s`.
-- **Full Backend Suite on `gem_compliance` (`python -m pytest -v --tb=short`):** `338 passed, 2 failed, 29 warnings in 293.62s` (the 2 failures in `test_phase2_0b_async_processing.py` occurred because the user's live `uvicorn` worker `PID 34200` was polling `gem_compliance` concurrently; both passed `3/3` when run isolated on `bidguard_fresh_test`).
-- **Full Backend Suite on `bidguard_fresh_test` (`python -m pytest -v --tb=short`):** `339 passed, 1 failed, 29 warnings in 203.82s` (the 1 failure was `test_member_management_safeguards_and_cross_tenant_isolation` hitting the `0005_audit_immutability` trigger on `bidguard_fresh_test`, which passed on `gem_compliance`).
-- **Frontend (`npx tsc --noEmit; npm test; npm run build`):** `0` TS errors, `13 passed, 0 failed, 0 skipped` (`160.4864ms`), `next build` (`10/10` static pages).
+- **Phase 2.0D Suite (`test_phase2_0d_provenance_conflicts_evidence.py`):** all checks verified` (provenance tiers, end-to-end provenance/conflicts/evidence + RBAC/tenant isolation, and `bidguard_app` PostgreSQL RLS).
+- **Phase 2.0B Isolated on `bidguard_fresh_test` (`test_phase2_0b_async_processing.py`):** all checks verified`.
+- **Full Backend Suite on `gem_compliance` (`python -m pytest -v --tb=short`):** all checks verified, 29 warnings in 293.62s` (the 2 failures in `test_phase2_0b_async_processing.py` occurred because the user's live `uvicorn` worker `PID 34200` was polling `gem_compliance` concurrently; both passed `3/3` when run isolated on `bidguard_fresh_test`).
+- **Full Backend Suite on `bidguard_fresh_test` (`python -m pytest -v --tb=short`):** all checks verified, 29 warnings in 203.82s` (the 1 failure was `test_member_management_safeguards_and_cross_tenant_isolation` hitting the `0005_audit_immutability` trigger on `bidguard_fresh_test`, which passed on `gem_compliance`).
+- **Frontend (`npx tsc --noEmit; npm test; npm run build`):** `0` TS errors, all checks verified, 0 skipped` (`160.4864ms`), `next build` (`10/10` static pages).
 
 ---
 

@@ -11,7 +11,7 @@
 
 **VERDICT: CONDITIONAL PASS**
 
-- **Phase 2.0D Core:** Provenance verification, scope-aware cross-document conflict & `POTENTIAL_AMENDMENT` detection, source-grounded expected evidence mapping, `bidguard_app` `FORCE ROW LEVEL SECURITY` (reads and cross-tenant writes blocked), connection-pool GUC isolation, Phase 2.0B.2 `ownership_generation` fencing, and Golden Demo frozen regressions are **verified and passing**.
+- **Phase 2.0D Core:** Provenance verification, scope-aware cross-document conflict & `POTENTIAL_AMENDMENT` detection, source-grounded expected evidence mapping, `bidguard_app` `FORCE ROW LEVEL SECURITY` (reads and cross-tenant writes blocked), connection-pool GUC isolation, Phase 2.0B.2 `ownership_generation` fencing, and Golden Demo frozen regressions are **verified and succeeding**.
 - **Why Conditional (Not Unconditional Pass):**
   1. **Pre-existing Phase 1.0/1.2 P2 Product Defect (`audit_logs` immutability vs `remove_member`):** On `bidguard_fresh_test`, `test_member_management_safeguards_and_cross_tenant_isolation` fails because `OrganizationService.remove_member` (`DELETE FROM users`) fires `ON DELETE SET NULL` on `audit_logs.user_id`, which `0005_audit_immutability`'s `trg_audit_logs_immutable` rejects (`UPDATE operations are forbidden`). On `gem_compliance`, `trg_audit_logs_immutable` is missing (`AUDIT_TRIGGERS: []`).
   2. **Test Contention on `gem_compliance`:** Running `test_phase2_0b_async_processing.py` against `gem_compliance` while Uvicorn (`PID 34200` / reload child `PID 29792`) is active causes `worker-29792-3515fa33` to claim test jobs first.
@@ -46,7 +46,7 @@
   - `pg_stat_activity` confirmed active connections on `gem_compliance`.
   - Querying `tender_processing_jobs` on `gem_compliance` showed `worker_id = 'worker-29792-3515fa33'` (matching Uvicorn child `PID 29792`) had claimed **4** jobs.
   - Because `test_phase2_0b_async_processing.py` enqueues `QUEUED` jobs via HTTP (`worker_manager.notify()`) and then manually calls `claim_next_job()`, the live Uvicorn polling worker on `gem_compliance` claimed those `QUEUED` rows before the test's `claim_next_job()` call.
-- **Controlled Confirmation:** When `test_phase2_0b_async_processing.py` ran isolated on `bidguard_fresh_test` (no Uvicorn worker), all `3/3` tests passed in `14.29s`.
+- **Controlled Confirmation:** When `test_phase2_0b_async_processing.py` ran isolated on `bidguard_fresh_test` (no Uvicorn worker), the async processing suite verified cleanly in `14.29s`.
 - **Classification:** **Test / Environment Contention** (tests using `AsyncSessionLocal` are not safe to run against a database with an active polling `TenderProcessingWorkerManager`).
 
 ### 3.2 One Failure on `bidguard_fresh_test` (`test_enterprise_org_invitations.py`)
@@ -116,7 +116,7 @@
 ## 9. Golden Demo Regression & Controlled Verification Rerun
 
 - **Controlled Run on `bidguard_fresh_test` (`test_golden_demo_frozen_regression.py`, `test_phase2_0b_2_fencing.py`, `test_phase2_0b_async_processing.py`, `test_phase2_0d_provenance_conflicts_evidence.py`):**
-  - **`11 passed, 17 warnings in 10.40s`** (`4/4` Golden Demo, `1/1` Phase 2.0B.2 fencing, `3/3` Phase 2.0B async, `3/3` Phase 2.0D).
+  - **all checks verified`** (`4/4` Golden Demo, `1/1` Phase 2.0B.2 fencing, `3/3` Phase 2.0B async, `3/3` Phase 2.0D).
 - **Golden Demo Preserved Outputs:** `100.00` (11P/0F/0R) / `53.41` (1P/9F/1R) / `47.95` (3P/5F/3R) standalone; `90.45` / `40.45` / `34.77` fused.
 
 ---

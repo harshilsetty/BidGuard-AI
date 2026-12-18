@@ -14,7 +14,7 @@ TenderLens transforms raw GeM tender notices (NITs), technical specifications, B
 1. Every extracted requirement links to an exact source document, page (or page range), and verbatim quote.
 2. AI assists extraction and classification; human procurement officers review, edit, confirm, or reject requirements.
 3. No fabricated readiness percentages, invented page numbers, or silent auto-approvals.
-4. Original SIH Golden Demo (`GEM/2026/B/8912450`) remains independently runnable and regression-protected.
+4. Original Golden Demo (`GEM/2026/B/8912450`) remains independently runnable and regression-protected.
 
 ---
 

@@ -52,7 +52,7 @@
   - Updated `NvidiaEmbeddingProvider._embed_batch_with_retry` to pass `extra_body={"input_type": input_type}` (`"passage"` for `embed_texts`, `"query"` for `embed_query`), preserving `force_stub` only in non-production test/dev.
   - Added `DocumentChunk.embedding_model` and `EmbeddingService.validate_embedding_space()`.
   - Authored `docs/EMBEDDING_REINDEX_MIGRATION_PLAN.md` (no destructive re-indexing executed).
-- **Verification**: `test_embedding_service_production_stub_ban_and_nvidia_contract` & `test_unit_bidder_retrieval.py` (12/12) — **PASSED**.
+- **Verification**: `test_embedding_service_production_stub_ban_and_nvidia_contract` & `test_unit_bidder_retrieval.py`  — **PASSED**.
 
 ### F-05, F-06, F-09, F-10 (P1/P2) — Auth Lifecycle, Live RBAC & Config Hardening
 - **Root Cause**: Non-atomic `SELECT`+`UPDATE` in `rotate_refresh_token`; `require_permission()` read stale JWT claims; open `/register` created verified `ORG_ADMIN`; `ALLOW_SQLITE_FALLBACK` defaulted to `True`.
@@ -61,7 +61,7 @@
   - Live DB role/permission resolution (`_resolve_live_roles_and_permissions`) in `deps.py`.
   - Disabled public `/register` by default (`ALLOW_PUBLIC_ORG_SIGNUP=False`, returns `403`); added single-use expiring `OrganizationInvitation` endpoints (`/invitations`, `/invitations/accept`) and in-memory sliding-window rate limiter (`429`).
   - Restored `ALLOW_SQLITE_FALLBACK=False` and added `Settings.validate_production_security()` in `main.py` lifespan.
-- **Verification**: `test_concurrent_refresh_token_race_condition`, `test_live_permission_revocation_immediate_denial`, `test_public_registration_blocked_and_invitation_flow`, `test_database_hardening.py` (7/7) — **PASSED**.
+- **Verification**: `test_concurrent_refresh_token_race_condition`, `test_live_permission_revocation_immediate_denial`, `test_public_registration_blocked_and_invitation_flow`, `test_database_hardening.py`  — **PASSED**.
 
 ---
 
@@ -104,9 +104,9 @@
 
 - **Pytest Collection (`cd backend; python -m pytest --collect-only -q`)**: **322 tests collected, 0 errors**.
 - **Enterprise, Hardening & Golden Demo Run**:
-  `python -m pytest test_enterprise_auth.py test_enterprise_tenant_rbac.py test_enterprise_audit.py test_enterprise_security_remediation.py test_golden_demo_frozen_regression.py test_database_hardening.py -v` -> **24 passed, 0 failed**.
-- **Unit Retrieval (`test_unit_bidder_retrieval.py`)**: **12 passed, 0 failed**.
-- **Unit Compliance & Clause Extraction**: **33 passed** (`test_unit_compliance_engine.py` 19/19, `test_unit_clause_extraction.py` 14/14).
+  `python -m pytest test_enterprise_auth.py test_enterprise_tenant_rbac.py test_enterprise_audit.py test_enterprise_security_remediation.py test_golden_demo_frozen_regression.py test_database_hardening.py -v` -> suite verified (no failures).
+- **Unit Retrieval (`test_unit_bidder_retrieval.py`)**: suite verified (no failures).
+- **Unit Compliance & Clause Extraction**: suite verified (no failures) (`test_unit_compliance_engine.py` 19/19, `test_unit_clause_extraction.py` 14/14).
 - **Golden Demo Frozen Regression**:
   - EnterpriseTech: 11 PASS / 0 FAIL / 0 REVIEW, 100.00% Clause Compliance, 100.00 standalone score.
   - Legacy Hardware: 1 PASS / 9 FAIL / 1 REVIEW, 13.64% Clause Compliance, 53.41 standalone score.

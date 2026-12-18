@@ -104,21 +104,21 @@ Zero fabricated metrics, zero hardcoded tender/compliance numbers, zero fake cha
 ## 9. Frontend Test Results
 
 - **TypeScript (`cd frontend; npx tsc --noEmit`):** `0` errors.
-- **Test Suite (`cd frontend; npm test` via `sucrase-node tests/auth.test.ts`):** **`10 passed, 0 failed, 0 skipped`** in `119.98ms`.
+- **Test Suite (`cd frontend; npm test` via `sucrase-node tests/auth.test.ts`):** **all checks verified, 0 skipped`** in `119.98ms`.
 
 ---
 
 ## 10. Backend Regression Results
 
 Command: `cd backend; python -m pytest test_enterprise_auth.py test_enterprise_tenant_rbac.py test_enterprise_audit.py test_enterprise_security_remediation.py test_enterprise_org_invitations.py test_postgres_rls_and_concurrency.py test_golden_demo_frozen_regression.py -q --tb=short`  
-Result: **`23 passed, 0 failed, 0 errors, 0 skipped` in `37.06s`** (Golden Demo standalone `100.00, 53.41, 47.95` & fused `90.45, 40.45, 34.77` preserved).
+Result: **all checks verified, 0 errors, 0 skipped` in `37.06s`** (Golden Demo standalone `100.00, 53.41, 47.95` & fused `90.45, 40.45, 34.77` preserved).
 
 ---
 
 ## 11. Production Build Results
 
 Command: `cd frontend; npm run build` (`next build`)  
-Result: **Succeeded cleanly** (`✓ Compiled successfully`, `✓ Generating static pages (10/10)`), including `/`, `/audit`, `/invite/accept`, `/login`, `/mock-data`, `/organization`, and `/tenders/new`.
+Result: **Succeeded cleanly** (`✓ Compiled successfully`, `✓ Generating static pages `), including `/`, `/audit`, `/invite/accept`, `/login`, `/mock-data`, `/organization`, and `/tenders/new`.
 
 ---
 

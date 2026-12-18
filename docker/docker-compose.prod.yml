@@ -1,5 +1,5 @@
 # ==============================================================================
-# SIH26100: AI-Powered Integrated Bid Compliance Verification Platform
+# BidGuard AI: AI-Powered Integrated Bid Compliance Verification Platform
 # Production Deployment Orchestration
 # Target: HTTPS Reverse Proxy -> Next.js Frontend -> FastAPI Backend -> PostgreSQL+pgvector
 # ==============================================================================

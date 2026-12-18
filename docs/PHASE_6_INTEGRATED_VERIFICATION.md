@@ -1,8 +1,8 @@
-# SIH26100 — Phase 6: Mock Integrated Verification Foundation
+# Phase 6: Mock Integrated Verification Foundation
 
 ## 1. Phase Objective
 
-Phase 6 introduces the architectural and data foundation for **Multi-Source Cross-Verification** within the SIH26100 AI-Powered Integrated Bid Compliance Verification Platform for GeM Procurement.
+Phase 6 introduces the architectural and data foundation for **Multi-Source Cross-Verification** within the AI-Powered Integrated Bid Compliance Verification Platform for GeM Procurement.
 
 In actual public procurement workflows, verifying bidder compliance strictly based on submitted proposal PDFs leaves significant risk vectors open:
 - Self-declared turnover figures may be fabricated or inflated compared to GST filings.
@@ -69,7 +69,7 @@ A core architectural principle of Phase 6 is **strict source isolation**:
 ### Mandatory Mock Labeling
 Every synthetic record in every table contains:
 - `is_mock = true` (Boolean)
-- `source_type = "MOCK GOVERNMENT SOURCE — SIH DEMONSTRATION"` (String)
+- `source_type = "MOCK GOVERNMENT SOURCE — SANDBOX DEMONSTRATION"` (String)
 
 This guarantees that synthetic records can never be misinterpreted or misrepresented as live government portal data.
 
@@ -88,7 +88,7 @@ Located in `backend/app/schemas/mock_sources.py`:
    - `verification_timestamp`: ISO 8601 UTC timestamp.
    - `raw_response`: Simulated raw payload from registry API.
    - `is_mock`: Boolean (strictly `True`).
-   - `source_type`: Fixed label `MOCK GOVERNMENT SOURCE — SIH DEMONSTRATION`.
+   - `source_type`: Fixed label `MOCK GOVERNMENT SOURCE — SANDBOX DEMONSTRATION`.
 
 2. **`MockGSTNRecordSchema`**:
    - `gstin`: 15-character GST identification number.
@@ -248,9 +248,9 @@ Following architecture verification, the database runtime has been hardened agai
 Located in `frontend/src/app/tenders/[id]/bidders/page.tsx`:
 - Adds an **"Integrated Verification Sources (Preview)"** card on the Bidder Workspace.
 - Displays all 5 source cards (GSTN, Udyam, MCA, Income Tax, Make in India) with primary keys and record counts (~1,000 loaded).
-- Each source clearly displays a `MOCK — SIH DEMONSTRATION` badge.
+- Each source clearly displays a `MOCK — SANDBOX DEMONSTRATION` badge.
 - Explicit disclaimer banner:
-  > *"Architecture Notice: Government source connections shown here are synthetic demonstration data for SIH evaluation. Multi-source evidence fusion will be activated in subsequent verification phases."*
+  > *"Architecture Notice: Government source connections shown here are synthetic demonstration data for sandbox evaluation. Multi-source evidence fusion will be activated in subsequent verification phases."*
 - Does NOT claim real connectivity or display fake live timestamps.
 
 ---

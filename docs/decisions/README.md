@@ -1,6 +1,6 @@
 # Architecture Decision Records (ADRs) — BidGuard
 
-This directory documents key architectural decisions, design rationale, and engineering trade-offs made during the development of BidGuard for Smart India Hackathon 2026.
+This directory documents key architectural decisions, design rationale, and engineering trade-offs made during the development of BidGuard for BidGuard AI Platform.
 
 ---
 
@@ -18,7 +18,7 @@ This directory documents key architectural decisions, design rationale, and engi
 
 ### ADR-001: Monorepo Structure for 6-Person Parallel Work
 
-- **Context**: 6 developers with distinct domains (AI/ML, Backend, Frontend, Cloud/DevOps, Data, QA) must work simultaneously during SIH sprints without blocking each other or causing merge conflicts.
+- **Context**: 6 developers with distinct domains (AI/ML, Backend, Frontend, Cloud/DevOps, Data, QA) must work simultaneously during development sprints without blocking each other or causing merge conflicts.
 - **Decision**: Adopt a clean monorepo containing `/frontend`, `/backend`, `/ai-engine`, `/data`, `/docs`, `/scripts`, and `/.github`.
 - **Consequences**:
   - Independent dependency files (`requirements.txt` in backend and ai-engine, `package.json` in frontend).
@@ -49,10 +49,10 @@ This directory documents key architectural decisions, design rationale, and engi
 
 ### ADR-004: Explicit Synthetic Statutory Data Modeling vs Fake Government APIs
 
-- **Context**: SIH guidelines strictly prohibit falsely claiming live government production credentials. Live GeM/GSTN/Udyam APIs require government sandbox authorization.
+- **Context**: Platform transparency guidelines strictly prohibit falsely claiming live government production credentials. Live GeM/GSTN/Udyam APIs require government sandbox authorization.
 - **Decision**: Model realistic synthetic registries (1,000 deterministically seeded records for GSTN, Udyam, DPIIT, EPFO, ESIC, NSIC, DigiLocker) conforming to published government schemas. Explicitly label all mock data in documentation and UI.
 - **Consequences**:
-  - 100% honesty and transparency before SIH evaluators and jury.
+  - 100% honesty and transparency before procurement reviewers and stakeholders.
   - Pluggable adapter architecture ready for live REST/SOAP government endpoints when authorized.
 
 ---

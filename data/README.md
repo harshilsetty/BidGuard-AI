@@ -1,15 +1,15 @@
-# Data Strategy & Datasets — BidGuard (SIH26100)
+# Data Strategy & Datasets — BidGuard AI
 
-This directory documents all datasets, sample procurement documents, and synthetic data generators used by BidGuard for Smart India Hackathon 2026.
+This directory documents all datasets, sample procurement documents, and synthetic data generators used by BidGuard AI.
 
 ---
 
 ## 1. Transparency & Statutory Disclosure
 
 > [!IMPORTANT]
-> **SIH Integrity Statement on Government Data & APIs**:
-> - BidGuard does **NOT** possess live production access or credentials to official government backends (GeM, GSTN, Udyam, EPFO, ESIC, DPIIT, NSIC, or DigiLocker production APIs).
-> - For our SIH MVP prototype, all statutory verification records and databases are **rigorously modeled synthetic mock datasets** based on published official schemas and publicly structured procurement formats.
+> **Integrity Statement on Government Data & APIs**:
+> - BidGuard AI does **NOT** possess live production access or credentials to official government backends (GeM, GSTN, Udyam, EPFO, ESIC, DPIIT, NSIC, or DigiLocker production APIs).
+> - For our prototype sandbox, all statutory verification records and databases are **rigorously modeled synthetic mock datasets** based on published official schemas and publicly structured procurement formats.
 > - **All mock data is explicitly tagged and displayed as synthetic** in both our internal database models and officer dashboard UI.
 > - Real procurement decisions in government portals require live integration; our platform demonstrates the technical architecture, adapters, and officer decision-support workflow.
 

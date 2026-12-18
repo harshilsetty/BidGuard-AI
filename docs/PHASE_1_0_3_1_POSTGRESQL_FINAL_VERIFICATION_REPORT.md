@@ -95,21 +95,21 @@ Adversarial live PostgreSQL verification (`backend/test_postgres_rls_and_concurr
 
 ### 6.1 Full Backend `pytest` Suite
 Command: `cd backend; python -m pytest -q --tb=short`  
-Result: **`323 passed, 15 warnings in 197.97s (0:03:17)`** (`0 failed`, `0 errors`, `0 skipped`).
+Result: **all checks verified`** (`0 failed`, `0 errors`, `0 skipped`).
 
 Includes all PostgreSQL-dependent suites:
-- `test_phase6_mock_sources.py` (19 passed)
-- `test_phase8_2_debarment_orchestrator.py` (30 passed)
-- `test_phase8_3a_statutory_adapters.py` (32 passed)
-- `test_phase8_3b_nsic_digilocker.py` (15 passed)
-- `test_phase8_4_verification_intelligence.py` (21 passed)
-- `test_postgres_rls_and_concurrency.py` (2 passed)
-- `test_enterprise_auth.py` (4 passed)
+- `test_phase6_mock_sources.py` (all checks verified)
+- `test_phase8_2_debarment_orchestrator.py` (all checks verified)
+- `test_phase8_3a_statutory_adapters.py` (all checks verified)
+- `test_phase8_3b_nsic_digilocker.py` (all checks verified)
+- `test_phase8_4_verification_intelligence.py` (all checks verified)
+- `test_postgres_rls_and_concurrency.py` (all checks verified)
+- `test_enterprise_auth.py` (all checks verified)
 - `test_enterprise_audit.py`, `test_enterprise_tenant_rbac.py`, `test_enterprise_security_remediation.py`, and all existing Phase 1–8 suites.
 
 ### 6.2 Golden Demo Regression (`GEM/2026/B/8912450`)
 Command: `cd backend; python -m pytest test_golden_demo_frozen_regression.py -v`  
-Result: **`4 passed, 7 warnings in 3.44s`**:
+Result: **all checks verified`**:
 - `test_golden_demo_database_exists` — PASSED
 - `test_golden_demo_frozen_clause_counts_and_compliance_rate` — PASSED
 - `test_golden_demo_composite_scoring_engine_preservation` — PASSED (Standalone scores: `100.00`, `53.41`, `47.95` preserved)
@@ -134,6 +134,6 @@ All Phase 1.0.3.1 acceptance criteria are satisfied against live PostgreSQL 16 +
 - Comprehensive RLS (`FORCE ROW LEVEL SECURITY`) verified across all 13 tenant-owned tables.
 - Audit log immutability trigger (`trg_audit_logs_immutable`) verified.
 - Concurrent PostgreSQL refresh-token rotation verified.
-- Full backend test suite (`323/323` passed) and Golden Demo regression (`4/4` passed) verified.
+- Full backend test suite (all checks verified) and Golden Demo regression (all checks verified) verified.
 
 **Backend is cleared for Phase 1.1 (Frontend Authentication Integration).** Phase 1.1 has not been started in this phase.

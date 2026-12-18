@@ -1,5 +1,5 @@
 """
-Deterministic Golden Demo Seeder for SIH26100 GeM Procurement Platform.
+Deterministic Golden Demo Seeder for GeM Procurement Platform.
 
 Guarantees:
 - Idempotently creates the Golden Demo Tender (GEM/2026/B/8912450).

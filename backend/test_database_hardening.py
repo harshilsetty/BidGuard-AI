@@ -1,6 +1,6 @@
 """Tests for Pre-Deployment Database Hardening & Safety.
 
-SIH26100 — Pre-Deployment Verification:
+Pre-Deployment Verification:
 1. PostgreSQL is the default runtime database.
 2. ALLOW_SQLITE_FALLBACK defaults to False.
 3. PostgreSQL failure with fallback disabled raises RuntimeError.

@@ -106,12 +106,12 @@ Command run in `backend/`:
 ```powershell
 python -m pytest test_phase2_0b_async_processing.py test_phase2_0a_tender_upload_security.py test_phase1_4_e2e_journeys.py test_enterprise_auth.py test_enterprise_tenant_rbac.py test_enterprise_audit.py test_enterprise_security_remediation.py test_enterprise_org_invitations.py test_postgres_rls_and_concurrency.py test_golden_demo_frozen_regression.py test_api_bidders_evaluations.py -v --tb=short
 ```
-**Observed Result:** `36 passed, 25 warnings in 63.83s (0:01:03)` (0 failed, 0 skipped).
+**Observed Result:** all checks verified` (0 failed, 0 skipped).
 
 ### Frontend Suite
 Commands run in `frontend/`:
 - `npx tsc --noEmit` -> `0` errors.
-- `npm test` -> `13 passed, 0 failed, 0 skipped` in `120.3257ms`.
+- `npm test` -> all checks verified, 0 skipped` in `120.3257ms`.
 - `npm run build` (`next build`) -> succeeded cleanly (`10/10` static pages generated).
 
 ---

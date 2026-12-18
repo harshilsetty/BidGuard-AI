@@ -1,4 +1,4 @@
-# Data Flow & Lifecycle — BidGuard (SIH26100)
+# Data Flow & Lifecycle — BidGuard AI
 
 This document maps the complete end-to-end data lifecycle of a bid verification workflow in BidGuard.
 

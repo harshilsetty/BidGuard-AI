@@ -1,5 +1,5 @@
 """
-End-to-End Integration Test: Core Procurement Verification Flow (SIH26100)
+End-to-End Integration Test: Core Procurement Verification Flow
 Validates the full pipeline:
 Tender ➔ Requirements ➔ Bidder ➔ Evidence ➔ Compliance Evaluation ➔ Result
 

@@ -1,6 +1,6 @@
 """Scoring and Bidder Ranking Service.
 
-Phase 6.4 — SIH26100 Compliance Score + Risk + Bidder Ranking Layer.
+Phase 6.4 — Compliance Score + Risk + Bidder Ranking Layer.
 Calculates deterministic, explainable compliance scores (out of 100.0), safety risk levels,
 and tender-scoped bidder rankings for procurement decision support.
 

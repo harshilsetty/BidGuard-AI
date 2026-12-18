@@ -1,6 +1,6 @@
-# Contributing to BidGuard (SIH26100)
+# Contributing to BidGuard AI
 
-Welcome to the **BidGuard** contributor guide! This document outlines our team ownership, branching strategy, commit conventions, project management processes, and core architectural principles for our Smart India Hackathon 2026 project.
+Welcome to the **BidGuard AI** contributor guide! This document outlines our team ownership, branching strategy, commit conventions, project management processes, and core architectural principles.
 
 ---
 
@@ -27,7 +27,7 @@ To enable all 6 team members to work concurrently without merge bottlenecks or c
 
 ### Active Branch Hierarchy
 
-- **`main`**: Production-ready, locked releases presented to SIH jury/evaluators.
+- **`main`**: Production-ready, stable releases.
 - **`develop`**: Central integration branch for current sprint features.
 - **`feature/<name>`**: New features, e.g.:
   - `feature/tender-upload`
@@ -132,10 +132,10 @@ Each issue card **must** contain:
 
 ---
 
-## 6. Important SIH Compliance Rule
+## 6. Transparency & Data Integrity Rule
 
 > [!CAUTION]
-> **Strict SIH Rule on Transparency**:
+> **Strict Rule on Transparency**:
 > Never fabricate:
 > - Government API integrations (e.g., live GeM, GSTN, Udyam, EPFO, ESIC production links).
 > - Claimed accuracy percentages or synthetic dataset scale.

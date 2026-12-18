@@ -14,7 +14,7 @@
 - AI/backend integration
 - Architecture decisions
 - Final technical integration
-- SIH technical presentation
+- Technical presentation
 
 ### Secondary:
 - Help unblock teammates

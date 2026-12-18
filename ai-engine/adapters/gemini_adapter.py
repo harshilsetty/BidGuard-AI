@@ -1,5 +1,5 @@
 """
-Isolated Google GenAI Adapter for BidGuard (SIH26100).
+Isolated Google GenAI Adapter for BidGuard AI.
 Uses the modern Google GenAI SDK (google-genai>=2.0.0).
 Provides transparent mock/fallback mode so test suites and local dev work with zero API keys.
 """

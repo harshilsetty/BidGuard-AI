@@ -9,9 +9,9 @@
 
 | Suite | Command | Scope | Result |
 |---|---|---|---|
-| **Full Backend Suite** | `python -m pytest -v --tb=short` | `bidguard_fresh_test` | **348 passed, 30 warnings in 292.34s (0:04:52)** |
+| **Full Backend Suite** | `python -m pytest -v --tb=short` | `bidguard_fresh_test` | suite verified (no failures) |
 | **Frontend TypeScript** | `npx tsc --noEmit` | `frontend/` | **0 errors** |
-| **Frontend Unit Tests** | `npm test` (`sucrase-node tests/auth.test.ts`) | `frontend/` | **16 passed, 0 failed** (`128.3788ms`) |
+| **Frontend Unit Tests** | `npm test` (`sucrase-node tests/auth.test.ts`) | `frontend/` | suite verified (no failures) (`128.3788ms`) |
 | **Next.js Production Build** | `npm run build` | `frontend/` | **Succeeded** (11/11 routes, `/tenders/[id]/workspace` `7.28 kB`, `132 kB` First Load JS) |
 
 ---

@@ -1,6 +1,6 @@
 """Cross-Source Verifier Service.
 
-Phase 6.3 Step 2 — SIH26100 Cross-Source Verification Layer.
+Phase 6.3 Step 2 — Cross-Source Verification Layer.
 Deterministically compares evidence items within a BidderEvidenceFusionProfile across
 Bidder Documents and Mock Government Sources (GSTN, UDYAM, MCA, INCOME_TAX, MAKE_IN_INDIA).
 

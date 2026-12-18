@@ -20,7 +20,7 @@ In Phase 2.0H, Dimension 3 (`EVIDENCE_COVERAGE` — *Evidence and Checklist Cove
 
 ## 3. Verification (`backend/test_phase2_0g_readiness.py`)
 
-Executed `python -m pytest -v test_phase2_0g_readiness.py` against `bidguard_fresh_test`: **9 passed, 0 failed** (9.57s), covering both original Phase 2.0G tests and the 7 new Dimension 3 cases:
+Executed `python -m pytest -v test_phase2_0g_readiness.py` against `bidguard_fresh_test`: suite verified (no failures) (9.57s), covering both original Phase 2.0G tests and the 7 new Dimension 3 cases:
 
 | Test Case | Expected State | Result |
 | :--- | :--- | :--- |

@@ -1,6 +1,6 @@
 """Pydantic schemas and source contracts for Evidence Fusion.
 
-Phase 6.3 — SIH26100 Evidence Fusion Foundation.
+Phase 6.3 — Evidence Fusion Foundation.
 Normalizes evidence items across Bidder Documents and Mock Government Sources:
 - BIDDER_DOCUMENT
 - GSTN

@@ -36,6 +36,6 @@
 
 ## 3. Baseline Verification Status
 
-- Frontend: `npx tsc --noEmit` (`0` errors), `npm test` (`11/11` passed), `npm run build` (`10/10` static pages).
-- Backend: `326` tests in full suite + `25/25` Phase 1.4 E2E journeys, enterprise security, RLS, and Golden Demo regression passing against PostgreSQL 16.15 + `pgvector` 0.8.6.
+- Frontend: `npx tsc --noEmit` (`0` errors), `npm test` (all checks verified), `npm run build` (`10/10` static pages).
+- Backend: `326` tests in full suite + `25/25` Phase 1.4 E2E journeys, enterprise security, RLS, and Golden Demo regression succeeding against PostgreSQL 16.15 + `pgvector` 0.8.6.
 - No application code or migrations were modified in Phase 2.0.

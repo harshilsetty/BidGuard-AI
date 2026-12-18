@@ -1,6 +1,6 @@
 """Pydantic schemas and source contracts for Mock Integrated Verification Sources.
 
-Phase 6.1 — SIH26100 Mock Integrated Verification Foundation.
+Phase 6.1 — Mock Integrated Verification Foundation.
 All records are explicitly marked is_mock=True with source_type:
 "MOCK GOVERNMENT SOURCE — SIH DEMONSTRATION".
 """

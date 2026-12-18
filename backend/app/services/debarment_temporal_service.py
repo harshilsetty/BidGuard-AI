@@ -1,6 +1,6 @@
 """Debarment Temporal Evaluation Service.
 
-Phase 8.2 — SIH26100 Time-Aware Debarment Verification.
+Phase 8.2 — Time-Aware Debarment Verification.
 Evaluates debarment applicability on a specified as_of_date using deterministic,
 inclusive interval arithmetic and strict open-ended semantics.
 

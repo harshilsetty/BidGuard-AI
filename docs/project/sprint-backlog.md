@@ -1,4 +1,4 @@
-# Sprint 1 Workstream Backlog — SIH26100 BidGuard
+# Sprint 1 Workstream Backlog — BidGuard
 
 This document establishes the official 10-issue workstream breakdown, domain owners, priorities, acceptance criteria, and critical path dependency graph for the 6-member engineering team.
 
@@ -20,7 +20,7 @@ This document establishes the official 10-issue workstream breakdown, domain own
                                                 └─>   [Issue 9: QA Integration & Edge Cases] (Rohitha + Jahnavi)
                                                                             │
                                                                             ▼
-                                                      [Issue 10: SIH Jury Demo & Audit Documentation] (Rohitha + Lead)
+                                                      [Issue 10: Platform Jury Demo & Audit Documentation] (Rohitha + Lead)
 ```
 
 ### Dependency Rules:
@@ -152,13 +152,13 @@ This document establishes the official 10-issue workstream breakdown, domain own
 
 ---
 
-### ISSUE 10: Documentation & SIH Demo
+### ISSUE 10: Documentation & Golden Demo
 - **Owner**: Rohitha + Team Lead (Harshil)
 - **Priority**: `P1` (High)
 - **Objective**: Maintain complete, judge-ready documentation and prepare the 10-step Golden Demo presentation.
 - **Acceptance Criteria**:
   - [ ] Complete `docs/demo/golden-demo.md` verified runnable offline with sample fixtures.
   - [ ] Architecture diagrams up-to-date in `docs/architecture/`.
-  - [ ] Video demonstration / presentation slide deck prepared for SIH jury.
-  - [ ] Strict compliance with SIH honesty guidelines (no fake government API claims).
+  - [ ] Video demonstration / presentation slide deck prepared for procurement reviewers.
+  - [ ] Strict compliance with platform transparency guidelines (no fake government API claims).
 - **Dependencies**: Issue 6 (Compliance Dashboard), Issue 8 (Synthetic Data).

@@ -16,7 +16,7 @@ Executed against `TenderRequirementExtractionService` and `NvidiaClient`:
 
 ## 2. Async Worker, Retry & Ownership-Generation Fencing (`bidguard_fresh_test`)
 
-Executed `python -m pytest -v test_phase2_0b_2_fencing.py test_phase2_0b_async_processing.py test_phase2_0c_requirements.py`: **7 passed, 0 failed, 18 warnings (13.79s)**:
+Executed `python -m pytest -v test_phase2_0b_2_fencing.py test_phase2_0b_async_processing.py test_phase2_0c_requirements.py`: suite verified (no failures):
 
 - `test_phase2_0b_2_adversarial_stale_worker_fencing_under_bidguard_app` — PASSED (stale worker generation cannot overwrite finalized job state)
 - `test_phase2_0b_job_lifecycle_pages_retry_and_security` — PASSED (retry recovery and job lifecycle)

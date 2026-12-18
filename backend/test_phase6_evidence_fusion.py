@@ -1,4 +1,4 @@
-"""Automated Test Suite for SIH 2026 Phase 6.3 — Evidence Fusion Foundation.
+"""Automated Test Suite for Phase 6.3 — Evidence Fusion Foundation.
 
 Verifies the 12 core requirements of Phase 6.3 Step 1:
 1. Bidder-document evidence representation.

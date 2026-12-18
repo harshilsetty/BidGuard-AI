@@ -13,7 +13,7 @@ assignees: ""
 <!-- Overview of documentation needs, missing guides, or API contract updates -->
 
 ### Expected Outcome
-<!-- Clear, accessible documentation matching SIH presentation standards -->
+<!-- Clear, accessible documentation matching project presentation standards -->
 
 ### Acceptance Criteria
 - [ ] Document written in GitHub-flavored Markdown

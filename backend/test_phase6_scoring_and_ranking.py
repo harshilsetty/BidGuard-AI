@@ -1,4 +1,4 @@
-"""Automated Test Suite for SIH 2026 Phase 6.4 — Compliance Score + Risk + Bidder Ranking.
+"""Automated Test Suite for Phase 6.4 — Compliance Score + Risk + Bidder Ranking.
 
 Verifies the 27+ core requirements and locked corrections of Phase 6.4:
 1. All PASS -> 100.0 score (Tender=50, Statutory=20, Completeness=15, Contradictions=15)

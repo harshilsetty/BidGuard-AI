@@ -11,7 +11,7 @@ const inter = Inter({
 });
 
 export const metadata: Metadata = {
-  title: "GeM Bid Compliance Verification Platform • SIH26100",
+  title: "BidGuard AI • GeM Bid Compliance Verification Platform",
   description: "AI-Powered Integrated Bid Compliance Verification Platform for GeM Procurement",
 };
 

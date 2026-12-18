@@ -2,7 +2,7 @@
 <!-- Provide a clear, concise summary of the changes introduced in this pull request. -->
 
 ## Why?
-<!-- Explain the business problem, SIH requirement, or technical rationale motivating this change. -->
+<!-- Explain the business problem, compliance requirement, or technical rationale motivating this change. -->
 
 ## Related issue
 <!-- Link related issue(s), e.g., Closes #12, Fixes #34 -->

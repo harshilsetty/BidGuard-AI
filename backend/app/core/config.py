@@ -14,7 +14,7 @@ class Settings(BaseSettings):
 
     # Project Info
     PROJECT_NAME: str = "GeM Bid Compliance Verification Platform"
-    PROJECT_DESCRIPTION: str = "AI-Powered Integrated Bid Compliance Verification Platform for GeM Procurement (SIH26100)"
+    PROJECT_DESCRIPTION: str = "AI-Powered Integrated Bid Compliance Verification Platform for GeM Procurement"
     VERSION: str = "0.1.0"
     API_V1_STR: str = "/api/v1"
 
