@@ -443,7 +443,7 @@ async def test_phase2_1b_dual_tenant_rls_and_bidguard_app_isolation():
             host=parsed.hostname,
             port=parsed.port or 5432,
             user="bidguard_app",
-            password="bidguard_app_pass",
+            password="bidguard_app_test_pw",
             database=parsed.path.lstrip("/"),
         )
         try:
@@ -615,7 +615,7 @@ async def test_phase2_1b2_rls_job_write_denial_and_db_constraints():
         host=parsed.hostname,
         port=parsed.port or 5432,
         user="bidguard_app",
-        password="bidguard_app_pass",
+        password="bidguard_app_test_pw",
         database=parsed.path.lstrip("/"),
     )
     try:

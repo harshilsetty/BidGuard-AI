@@ -334,7 +334,7 @@ async def test_phase2_1c_async_worker_idempotency_fencing_and_rls():
 
         # PostgreSQL FORCE RLS check under bidguard_app
         if engine.dialect.name == "postgresql":
-            app_url = settings.DATABASE_URL.replace("postgres:postgrespassword", "bidguard_app:bidguard_app_pass")
+            app_url = settings.DATABASE_URL.replace("postgres:postgrespassword", "bidguard_app:bidguard_app_test_pw")
             app_engine = create_async_engine(app_url, echo=False)
             AppSession = async_sessionmaker(bind=app_engine, class_=AsyncSession, expire_on_commit=False)
             async with AppSession() as s:
